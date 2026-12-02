@@ -29,6 +29,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reports/reports.page').then((m) => m.ReportsPage),
   },
   {
+    path: 'reports/new',
+    canActivate: [roleGuard],
+    data: { roles: ['citizen'] },
+    loadComponent: () => import('./pages/reports-form/reports-form.page').then((m) => m.ReportsFormPage),
+  },
+  {
+    // El ciudadano ve los suyos y el funcionario todos; lo controlan las reglas de Firestore
+    path: 'reports/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/reports-detail/reports-detail.page').then((m) => m.ReportsDetailPage),
+  },
+  {
     path: 'map',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/map/map.page').then((m) => m.MapPage),

@@ -75,7 +75,7 @@ y poner `useEmulators: true` en `src/environments/environment.ts` (o `FIREBASE_U
 | `npm run build` | Compilación de producción en `www/` |
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run lint` | Revisión de estilo con ESLint |
-| `firebase deploy --only firestore:rules` | Publica las reglas de Firestore |
+| `firebase deploy --only firestore:rules,firestore:indexes --project <id>` | Publica las reglas e índices de Firestore |
 | `npm run android:sync` | Compila la web y la copia al proyecto `android/` |
 | `npm run android:open` | Abre el proyecto nativo en Android Studio |
 
