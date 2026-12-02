@@ -90,7 +90,7 @@ docs/             # arquitectura, modelo de datos y diagramas
 - `develop`: integración del sprint.
 - `feature/<descripcion>`: una rama por historia, creada desde `develop`. Se integra con un Pull Request revisado por otro integrante.
 
-Al hacer push a `main`, el pipeline (`.github/workflows/deploy.yml`) instala dependencias, corre lint y pruebas, compila y publica la web en Firebase Hosting.
+Al hacer push a `main`, el pipeline (`.github/workflows/deploy.yml`) instala dependencias, corre lint y pruebas, compila y publica la web en Firebase Hosting. Después compila el AAB firmado y lo sube a la pista de pruebas internas de Google Play. El detalle está en la [guía de despliegue](docs/despliegue.md).
 
 ### Secretos del pipeline
 
@@ -100,9 +100,15 @@ Se configuran en GitHub → Settings → Secrets and variables → Actions:
 |---|---|
 | `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | Generar los archivos de environment en la compilación |
 | `FIREBASE_SERVICE_ACCOUNT` | Cuenta de servicio para desplegar en Hosting |
+| `ANDROID_KEYSTORE_BASE64` | Keystore de carga en base64 |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Datos para firmar el AAB |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Cuenta de servicio con permiso para publicar en Google Play |
+
+Variable opcional (pestaña *Variables*): `PLAY_RELEASE_STATUS = draft` mientras la app siga en borrador en Play Console.
 
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md)
 - [Modelo de datos y diccionario](docs/modelo-datos.md)
 - [Diagramas de la app y navegación](docs/diagramas-app.md)
+- [Guía de despliegue (Hosting y Play Store)](docs/despliegue.md)
