@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de privacidad · CiudadActiva</title>
+    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <style>
+      :root {
+        --primary: #1565c0;
+        --text: #1f2933;
+        --muted: #52606d;
+        --bg: #ffffff;
+        --surface: #f5f8fc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --primary: #64b5f6;
+          --text: #e4e7eb;
+          --muted: #9aa5b1;
+          --bg: #0f1b2d;
+          --surface: #16263d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Roboto, 'Segoe UI', Arial, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        background: var(--bg);
+      }
+      header {
+        background: #1565c0;
+        color: #ffffff;
+        padding: 32px 16px;
+      }
+      header .wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      header img {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1.6rem;
+      }
+      header p {
+        margin: 4px 0 0;
+        opacity: 0.85;
+      }
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      main {
+        padding: 24px 16px 48px;
+      }
+      h2 {
+        color: var(--primary);
+        font-size: 1.2rem;
+        margin-top: 32px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+        vertical-align: top;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <img src="assets/icon/favicon.png" alt="" />
+        <div>
+          <h1>Política de privacidad</h1>
+          <p>CiudadActiva · GovTech Istmo S.A.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <p class="note">Última actualización: 1 de diciembre de 2026</p>
+
+      <p>
+        CiudadActiva es una aplicación para que los ciudadanos reporten incidencias urbanas (baches, alumbrado,
+        basura, entre otras) y para que los funcionarios municipales les den seguimiento. Esta política explica qué
+        datos recoge la aplicación, para qué los usa y cómo puedes ejercer tus derechos.
+      </p>
+      <p>
+        CiudadActiva se desarrolla como proyecto académico de la asignatura Desarrollo de Aplicaciones Móviles. La
+        empresa GovTech Istmo S.A. es ficticia.
+      </p>
+
+      <h2>1. Datos que recogemos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Dato</th>
+            <th>Para qué se usa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nombre completo y correo electrónico</td>
+            <td>Crear tu cuenta, iniciar sesión y mostrar quién creó cada reporte.</td>
+          </tr>
+          <tr>
+            <td>Contenido de los reportes (título, descripción, categoría y estado)</td>
+            <td>Registrar la incidencia y su seguimiento por parte del municipio.</td>
+          </tr>
+          <tr>
+            <td>Ubicación del reporte (latitud y longitud)</td>
+            <td>Ubicar la incidencia en el mapa. Solo se toma cuando creas un reporte y das el permiso.</td>
+          </tr>
+          <tr>
+            <td>Fotografías que adjuntas</td>
+            <td>Mostrar la evidencia de la incidencia. Solo se toman cuando tú lo eliges y das el permiso de cámara.</td>
+          </tr>
+          <tr>
+            <td>Identificador para notificaciones</td>
+            <td>Avisarte cuando cambia el estado de tus reportes.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        La aplicación no recoge contactos, mensajes, historial de navegación ni datos financieros, y no muestra
+        publicidad.
+      </p>
+
+      <h2>2. Dónde se guardan</h2>
+      <p>
+        Los datos se guardan en los servicios de Google Firebase (Authentication, Cloud Firestore y Cloud Messaging).
+        Las contraseñas las gestiona Firebase Authentication y la aplicación nunca las almacena. La información viaja
+        cifrada (HTTPS) y el acceso está protegido por reglas de seguridad: cada ciudadano solo ve y modifica sus
+        propios reportes, y solo los funcionarios autorizados pueden cambiar su estado.
+      </p>
+      <p>
+        En el teléfono se guarda únicamente la sesión activa (nombre, correo y rol) para que no tengas que iniciar
+        sesión cada vez que abres la aplicación. Se borra al cerrar sesión.
+      </p>
+
+      <h2>3. Con quién se comparten</h2>
+      <p>
+        Los datos no se venden ni se ceden a terceros. Solo los ven los funcionarios y administradores de CiudadActiva
+        que atienden los reportes, y Google como proveedor de la infraestructura de Firebase.
+      </p>
+
+      <h2>4. Cuánto tiempo se conservan</h2>
+      <p>
+        Los datos se conservan mientras tu cuenta esté activa. Si cancelas un reporte, deja de mostrarse como
+        pendiente, pero se conserva su historial para la trazabilidad del servicio.
+      </p>
+
+      <h2>5. Tus derechos y eliminación de la cuenta</h2>
+      <p>
+        Puedes consultar y actualizar tus datos desde la aplicación. Para solicitar la eliminación de tu cuenta y de
+        los datos asociados, escribe al correo de contacto publicado en la ficha de CiudadActiva en Google Play,
+        indicando el correo con el que te registraste. La solicitud se atiende en un plazo máximo de 30 días.
+      </p>
+
+      <h2>6. Menores de edad</h2>
+      <p>CiudadActiva está dirigida a personas mayores de 18 años y no recoge datos de menores de forma intencional.</p>
+
+      <h2>7. Cambios en esta política</h2>
+      <p>
+        Si esta política cambia, se publicará aquí la nueva versión con su fecha de actualización.
+      </p>
+    </main>
+  </body>
+</html>

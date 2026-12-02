@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Rol guardado en el perfil del usuario que hace la petición
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Perfil de cada usuario (el id del documento es su uid)
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      // Al registrarse solo puede crear su propio perfil y siempre como ciudadano
+      allow create: if signedIn()
+                    && request.auth.uid == uid
+                    && request.resource.data.role == 'citizen';
+
+      // Puede editar sus datos pero no cambiarse el rol;
+      // el administrador sí puede cambiar el rol de otros usuarios
+      allow update: if signedIn() && (
+                      (request.auth.uid == uid
+                        && request.resource.data.role == resource.data.role)
+                      || role() == 'admin'
+                    );
+
+      allow delete: if false;
+    }
+
+    // Catálogo de categorías: se consulta desde la app, se edita desde la consola
+    match /categories/{categoryId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Solo usuarios autenticados; cada quien gestiona lo suyo
+    match /reports/{reportId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.owner_uid == request.auth.uid;
+      allow update, delete: if signedIn()
+                    && resource.data.owner_uid == request.auth.uid;
+    }
+
+    // Todo lo que no está declarado arriba queda cerrado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
