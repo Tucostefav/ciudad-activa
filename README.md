@@ -52,25 +52,6 @@ No hay backend propio: la app habla directo con Firebase y la seguridad está en
    ionic serve
    ```
 
-### Categorías
-
-La app solo lee las categorías. Se crean desde la Consola de Firebase → Firestore → colección `categories`, un documento por categoría con el campo `name` (por ejemplo: Baches, Alumbrado público, Recolección de basura).
-
-### Usuarios y roles
-
-- Desde la app cualquiera se registra como **ciudadano**.
-- Para convertir una cuenta en funcionario o administrador: Consola de Firebase → Firestore → `users/{uid}` → cambiar el campo `role` a `officer` o `admin`. Las reglas no permiten que un usuario se cambie el rol a sí mismo.
-
-### Trabajar con los emuladores de Firebase
-
-Para probar sin tocar el proyecto real:
-
-```bash
-firebase emulators:start --only auth,firestore --project demo-ciudadactiva
-```
-
-y poner `useEmulators: true` en `src/environments/environment.ts` (o `FIREBASE_USE_EMULATORS=true` en el `.env` y `npm run env`). La interfaz de los emuladores queda en http://localhost:4000.
-
 ## Comandos útiles
 
 | Comando | Qué hace |
@@ -80,6 +61,16 @@ y poner `useEmulators: true` en `src/environments/environment.ts` (o `FIREBASE_U
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run lint` | Revisión de estilo con ESLint |
 | `firebase deploy --only firestore:rules,firestore:indexes --project <id>` | Publica las reglas e índices de Firestore |
+| `npm run android:sync` | Compila la web y la copia al proyecto `android/` |
+| `npm run android:open` | Abre el proyecto nativo en Android Studio |
+
+### Probar en un teléfono Android
+
+1. Activar las opciones de desarrollador y la depuración USB en el teléfono y conectarlo por cable.
+2. Ejecutar `npm run android:sync`.
+3. Ejecutar `npm run android:open` y, en Android Studio, elegir el teléfono y pulsar **Run**.
+
+También se puede compilar desde la terminal con `cd android` y `./gradlew assembleDebug`; el APK queda en `android/app/build/outputs/apk/debug/`.
 
 ## Estructura
 
@@ -99,7 +90,7 @@ docs/             # arquitectura, modelo de datos y diagramas
 - `develop`: integración del sprint.
 - `feature/<descripcion>`: una rama por historia, creada desde `develop`. Se integra con un Pull Request revisado por otro integrante.
 
-Al hacer push a `main`, el pipeline (`.github/workflows/deploy.yml`) instala dependencias, corre lint y pruebas, compila y publica la web en Firebase Hosting.
+Al hacer push a `main`, el pipeline (`.github/workflows/deploy.yml`) instala dependencias, corre lint y pruebas, compila y publica la web en Firebase Hosting. Después compila el AAB firmado y lo sube a la pista de pruebas internas de Google Play. El detalle está en la [guía de despliegue](docs/despliegue.md).
 
 ### Secretos del pipeline
 
@@ -108,11 +99,16 @@ Se configuran en GitHub → Settings → Secrets and variables → Actions:
 | Secreto | Para qué |
 |---|---|
 | `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | Generar los archivos de environment en la compilación |
-| `FIREBASE_SERVICE_ACCOUNT` | Cuenta de servicio para desplegar en Hosting |
+| `FIREBASE_SERVICE_ACCOUNT_CIUDADACTIVA_EC5E3` | Cuenta de servicio para desplegar en Hosting (la crea `firebase init hosting:github`) |
+| `ANDROID_KEYSTORE_BASE64` | Keystore de carga en base64 |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Datos para firmar el AAB |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Cuenta de servicio con permiso para publicar en Google Play |
+
+Variable opcional (pestaña *Variables*): `PLAY_RELEASE_STATUS = draft` mientras la app siga en borrador en Play Console.
 
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md)
 - [Modelo de datos y diccionario](docs/modelo-datos.md)
 - [Diagramas de la app y navegación](docs/diagramas-app.md)
-- [Catálogo de operaciones de datos](docs/operaciones-datos.md)
+- [Guía de despliegue (Hosting y Play Store)](docs/despliegue.md)

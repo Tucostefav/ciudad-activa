@@ -15,6 +15,10 @@ classDiagram
     +form
     +submit()
   }
+  class RegisterPage {
+    +form
+    +submit()
+  }
   class HomePage {
     +user
   }
@@ -43,6 +47,10 @@ classDiagram
     +logout()
   }
   class AuthService {
+    +currentUser$
+    +init() Promise
+    +register(email, password, fullName) Promise
+    +login(email, password) Promise
     +currentUser$
     +init() Promise
     +register(email, password, fullName) Promise
@@ -106,9 +114,15 @@ classDiagram
   ReportsDetailPage --> SessionService : rol
   AuthService --> SessionService : guarda el perfil
   SessionService --> StorageService : Preferences
+  RegisterPage --> AuthService : usa
+  HomePage --> SessionService : lee el perfil
+  AppComponent --> SessionService : menú por rol
+  AppComponent --> AuthService : cerrar sesión
+  ReportsPage --> Report : muestra
+  AuthService --> SessionService : guarda el perfil
+  SessionService --> StorageService : Preferences
   AuthService --> User : devuelve
   DataService --> Report : devuelve
-  DataService --> StatusHistory : devuelve
 ```
 
 ## Secuencia: inicio de sesión
