@@ -12,7 +12,9 @@
     "lint": "ng lint",
     "test": "ng test --no-watch",
     "test:e2e": "playwright test",
-    "env": "node scripts/set-env.mjs"
+    "env": "node scripts/set-env.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
   },
   "dependencies": {
     "@angular/common": "21.2.26",
@@ -22,6 +24,7 @@
     "@angular/forms": "21.2.26",
     "@angular/platform-browser": "21.2.26",
     "@angular/router": "21.2.26",
+    "@capacitor/android": "8.5.3",
     "@capacitor/core": "8.5.3",
     "@capacitor/preferences": "8.0.1",
     "@ionic/angular": "^9.0.0",

@@ -61,6 +61,16 @@ No hay backend propio: la app habla directo con Firebase y la seguridad está en
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run lint` | Revisión de estilo con ESLint |
 | `firebase deploy --only firestore:rules` | Publica las reglas de Firestore |
+| `npm run android:sync` | Compila la web y la copia al proyecto `android/` |
+| `npm run android:open` | Abre el proyecto nativo en Android Studio |
+
+### Probar en un teléfono Android
+
+1. Activar las opciones de desarrollador y la depuración USB en el teléfono y conectarlo por cable.
+2. Ejecutar `npm run android:sync`.
+3. Ejecutar `npm run android:open` y, en Android Studio, elegir el teléfono y pulsar **Run**.
+
+También se puede compilar desde la terminal con `cd android` y `./gradlew assembleDebug`; el APK queda en `android/app/build/outputs/apk/debug/`.
 
 ## Estructura
 

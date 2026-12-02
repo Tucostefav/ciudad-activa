@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CiudadActiva</string>
+    <string name="title_activity_main">CiudadActiva</string>
+    <string name="package_name">com.govtechistmo.ciudadactiva</string>
+    <string name="custom_url_scheme">com.govtechistmo.ciudadactiva</string>
+</resources>
