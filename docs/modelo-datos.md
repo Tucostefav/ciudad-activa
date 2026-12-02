@@ -67,8 +67,6 @@ erDiagram
 | `email` | string | Sí | Correo con el que se registró. |
 | `role` | string | Sí | `citizen`, `officer` o `admin`. Al registrarse siempre es `citizen`; los otros roles los asigna el administrador. |
 | `created_at` | number | Sí | Fecha de registro (milisegundos, `Date.now()`). |
-| `role` | string | Sí | `citizen`, `officer` o `admin`. Al registrarse siempre es `citizen`; los otros roles los asigna el administrador. |
-| `created_at` | number | Sí | Fecha de registro (milisegundos, `Date.now()`). |
 
 ### `categories`
 
@@ -131,11 +129,8 @@ Las consultas que filtran por un campo y ordenan por otro necesitan índice comp
 ## Reglas de seguridad
 
 Las reglas están en [`firestore.rules`](../firestore.rules).
-Las reglas están en [`firestore.rules`](../firestore.rules).
 
 - Toda lectura exige usuario autenticado.
-- `users`: cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol; solo un `admin` cambia el rol de otro usuario. Los perfiles no se borran desde la app.
-- `reports`: un reporte solo se puede crear si `owner_uid` coincide con el uid de quien lo crea, y solo su dueño lo modifica.
 - `users`: cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol; solo un `admin` cambia el rol de otro usuario. Los perfiles no se borran desde la app.
 - `reports`:
   - **Leer:** el ciudadano solo ve sus reportes; el funcionario y el administrador ven todos.
@@ -145,23 +140,6 @@ Las reglas están en [`firestore.rules`](../firestore.rules).
 - `report_status_history`: lo crea solo el funcionario a su propio nombre; lo leen el funcionario, el admin y el dueño del reporte. No se modifica ni se borra.
 - `categories` es de solo lectura desde la app.
 - Cualquier colección no declarada queda cerrada.
-
-La función `role()` de las reglas lee el rol desde `users/{uid}` del usuario que hace la petición. Así el rol lo decide Firestore y no el teléfono: aunque alguien modifique la app, no puede darse permisos que no tiene.
-
-### Cómo se probaron
-
-Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaron estos casos:
-
-| Caso | Resultado esperado |
-|---|---|
-| Crear su propio perfil con rol `admin` | Rechazado |
-| Crear su propio perfil con rol `citizen` | Permitido |
-| Cambiar su nombre | Permitido |
-| Cambiarse el rol a `admin` | Rechazado |
-| Crear el perfil de otro usuario | Rechazado |
-| Un `admin` cambia el rol de otro usuario | Permitido |
-| Borrar un perfil | Rechazado |
-| Escribir en `categories` desde la app | Rechazado |
 
 La función `role()` de las reglas lee el rol desde `users/{uid}` del usuario que hace la petición. Así el rol lo decide Firestore y no el teléfono: aunque alguien modifique la app, no puede darse permisos que no tiene.
 
