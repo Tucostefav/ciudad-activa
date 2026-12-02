@@ -99,7 +99,7 @@ Se configuran en GitHub → Settings → Secrets and variables → Actions:
 | Secreto | Para qué |
 |---|---|
 | `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | Generar los archivos de environment en la compilación |
-| `FIREBASE_SERVICE_ACCOUNT` | Cuenta de servicio para desplegar en Hosting |
+| `FIREBASE_SERVICE_ACCOUNT_CIUDADACTIVA_EC5E3` | Cuenta de servicio para desplegar en Hosting (la crea `firebase init hosting:github`) |
 | `ANDROID_KEYSTORE_BASE64` | Keystore de carga en base64 |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Datos para firmar el AAB |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Cuenta de servicio con permiso para publicar en Google Play |
