@@ -1,38 +1,30 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   AlertController,
   IonBackButton,
   IonButton,
   IonButtons,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
-  IonChip,
   IonContent,
   IonHeader,
-  IonImg,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonNote,
-  IonSpinner,
+  IonIcon,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { alertCircleOutline } from 'ionicons/icons';
 import { catchError, filter, from, map, of, switchMap, take } from 'rxjs';
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
-import { CANCELLABLE_STATUS, NEXT_STATUS, STATUS_COLORS, STATUS_LABELS } from '../../models/enums';
+import { LocationMapComponent } from '../../components/location-map/location-map.component';
+import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
+import { categoryVisual } from '../../models/category-visuals';
+import { CANCELLABLE_STATUS, NEXT_STATUS, STATUS_COLORS, STATUS_ICONS, STATUS_LABELS } from '../../models/enums';
 import type { Report, ReportStatus } from '../../models/reporte.model';
+import { buildTimeline } from '../../models/timeline';
 import { DataService } from '../../services/data.service';
 import { SessionService } from '../../services/session.service';
 
@@ -42,32 +34,24 @@ import { SessionService } from '../../services/session.service';
   styleUrls: ['./reports-detail.page.scss'],
   imports: [
     DatePipe,
-    DecimalPipe,
     IonHeader,
     IonToolbar,
     IonButtons,
     IonBackButton,
     IonTitle,
     IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardSubtitle,
-    IonCardTitle,
-    IonCardContent,
-    IonChip,
-    IonList,
-    IonListHeader,
-    IonItem,
-    IonLabel,
-    IonNote,
     IonButton,
-    IonSpinner,
-    IonImg,
+    IonIcon,
+    IonSkeletonText,
     EmptyStateComponent,
+    ReportSkeletonComponent,
+    StatusChipComponent,
+    LocationMapComponent,
   ],
 })
 export class ReportsDetailPage {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private data = inject(DataService);
   private session = inject(SessionService);
   private alert = inject(AlertController);
@@ -76,6 +60,9 @@ export class ReportsDetailPage {
   readonly id = this.route.snapshot.paramMap.get('id') ?? '';
   readonly statusLabels = STATUS_LABELS;
   readonly statusColors = STATUS_COLORS;
+  readonly statusIcons = STATUS_ICONS;
+  // Se vuelve a la lista de la pestaña desde la que se abrió (/reports, /management o /map)
+  readonly backHref = '/' + (this.router.url.split('/')[1] || 'home');
   readonly working = signal(false);
 
   // null = no existe o no tiene permiso para verlo
@@ -106,6 +93,16 @@ export class ReportsDetailPage {
     { initialValue: () => '' },
   );
 
+  readonly visual = computed(() => {
+    const r = this.report();
+    return r ? categoryVisual(r.category_id, this.categoryName()(r.category_id)) : categoryVisual('');
+  });
+
+  readonly timeline = computed(() => {
+    const r = this.report();
+    return r ? buildTimeline(r, this.history()) : [];
+  });
+
   // Estados a los que el funcionario puede mover el reporte
   readonly nextStatus = computed<ReportStatus[]>(() => {
     const r = this.report();
@@ -116,10 +113,6 @@ export class ReportsDetailPage {
     const r = this.report();
     return !!r && r.owner_uid === this.session.getUid() && CANCELLABLE_STATUS.includes(r.status);
   });
-
-  constructor() {
-    addIcons({ alertCircleOutline });
-  }
 
   async confirmChange(report: Report, status: ReportStatus): Promise<void> {
     const alert = await this.alert.create({

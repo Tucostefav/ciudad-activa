@@ -1,0 +1,32 @@
+<ion-content [scrollY]="false">
+  <div #mapElement class="map"></div>
+
+  <div class="overlay">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="icon-badge"><ion-icon name="map" aria-hidden="true"></ion-icon></span>
+        <span>
+          <strong>Mapa de incidencias</strong>
+          <small>
+            <span class="live" aria-hidden="true"></span>
+            En vivo · {{ visible().length }} {{ visible().length === 1 ? 'reporte' : 'reportes' }} {{ isCitizen() ?
+            'tuyos' : '' }}
+          </small>
+        </span>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar reportes">
+        @for (option of filters; track option.value) {
+        <button type="button" [class.on]="filter() === option.value" (click)="filter.set(option.value)">
+          {{ option.label }}
+        </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="light" (click)="locateMe()" [disabled]="locating()" aria-label="Ir a mi ubicación">
+      <ion-icon [name]="locating() ? 'locate-outline' : 'locate'"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

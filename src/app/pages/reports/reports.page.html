@@ -1,9 +1,9 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Mis reportes</ion-title>
+<ion-header class="ion-no-border list-header">
+  <ion-toolbar>
+    <div class="page-head">
+      <h1>Mis reportes</h1>
+      <p>Sigue el estado de cada incidencia</p>
+    </div>
   </ion-toolbar>
   <ion-toolbar>
     <ion-segment [value]="filter()" (ionChange)="onFilterChange($event.detail.value)">
@@ -21,21 +21,28 @@
 </ion-header>
 
 <ion-content>
-  @if (reports() === undefined) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner name="crescent"></ion-spinner>
-    </div>
-  } @else {
-    @for (report of filtered(); track report.id) {
-      <app-report-card
-        [report]="report"
-        [categoryName]="categoryNames()[report.category_id]"
-        [routerLink]="['/reports', report.id]"
-      ></app-report-card>
+  <div class="page-body list-body">
+    @if (reports() === undefined) {
+    <app-report-skeleton></app-report-skeleton>
+    } @else { @for (report of filtered(); track report.id) {
+    <app-report-card
+      [report]="report"
+      [categoryName]="categoryNames()[report.category_id]"
+      [routerLink]="['/reports', report.id]"
+    ></app-report-card>
     } @empty {
-      <app-empty-state message="Todavía no tienes reportes en esta lista."></app-empty-state>
-    }
-  }
+    <app-empty-state
+      icon="document-text-outline"
+      [title]="filter() === 'closed' ? 'Nada cerrado aún' : 'No tienes reportes aquí'"
+      message="Reporta baches, basura o luminarias dañadas y sigue su atención."
+    >
+      <ion-button routerLink="/reports/new">
+        <ion-icon slot="start" name="add"></ion-icon>
+        Nuevo reporte
+      </ion-button>
+    </app-empty-state>
+    } }
+  </div>
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button routerLink="/reports/new" aria-label="Nuevo reporte">
