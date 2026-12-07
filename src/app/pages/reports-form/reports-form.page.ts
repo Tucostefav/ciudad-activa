@@ -27,8 +27,15 @@ import { cameraOutline, closeCircleOutline, imagesOutline, locateOutline } from 
 
 import type { NewReportImage } from '../../models/report-image.model';
 import { DataService } from '../../services/data.service';
+import { LocationError, type LocationErrorReason, LocationService } from '../../services/location.service';
 import { CameraPermissionDeniedError, PhotoService, type PhotoSource } from '../../services/photo.service';
 import { SessionService } from '../../services/session.service';
+
+const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
+  'permission-denied': 'Permite el acceso a la ubicación en los ajustes del teléfono o escríbela a mano.',
+  disabled: 'Activa la ubicación (GPS) del teléfono o escríbela a mano.',
+  unavailable: 'No se pudo obtener la ubicación. Escríbela a mano.',
+};
 
 @Component({
   selector: 'app-reports-form',
@@ -62,6 +69,7 @@ export class ReportsFormPage {
   private toast = inject(ToastController);
   private actionSheet = inject(ActionSheetController);
   private photos = inject(PhotoService);
+  private location = inject(LocationService);
 
   readonly categories = toSignal(this.data.getCategories(), { initialValue: [] });
   readonly saving = signal(false);
@@ -121,28 +129,19 @@ export class ReportsFormPage {
     }
   }
 
-  // Toma la ubicación del dispositivo. En la Fase 3 se cambia por el plugin
-  // Geolocation de Capacitor para pedir el permiso nativo en Android.
-  useMyLocation(): void {
-    if (!navigator.geolocation) {
-      this.showToast('Este dispositivo no permite obtener la ubicación.', 'warning');
-      return;
-    }
+  // Toma la ubicación del dispositivo. En Android el plugin Geolocation pide el permiso
+  // nativo; si el usuario lo niega o el GPS está apagado, puede escribirla a mano.
+  async useMyLocation(): Promise<void> {
     this.locating.set(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        this.form.patchValue({
-          latitude: Number(pos.coords.latitude.toFixed(6)),
-          longitude: Number(pos.coords.longitude.toFixed(6)),
-        });
-        this.locating.set(false);
-      },
-      () => {
-        this.locating.set(false);
-        this.showToast('No se pudo obtener la ubicación. Escríbela a mano.', 'warning');
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    try {
+      const { latitude, longitude } = await this.location.getCurrentPosition();
+      this.form.patchValue({ latitude, longitude });
+    } catch (error) {
+      const reason = error instanceof LocationError ? error.reason : 'unavailable';
+      await this.showToast(LOCATION_MESSAGES[reason], 'warning');
+    } finally {
+      this.locating.set(false);
+    }
   }
 
   async submit(): Promise<void> {
