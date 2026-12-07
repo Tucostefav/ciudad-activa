@@ -1,20 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import type { AbstractControl, ValidationErrors } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
-  IonItem,
-  IonList,
-  IonNote,
+  IonInputPasswordToggle,
   IonSpinner,
   IonTitle,
   IonToolbar,
+  NavController,
   ToastController,
 } from '@ionic/angular';
 
@@ -33,16 +33,16 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
   templateUrl: './register.page.html',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     IonHeader,
     IonToolbar,
     IonButtons,
     IonBackButton,
     IonTitle,
     IonContent,
-    IonList,
-    IonItem,
     IonInput,
-    IonNote,
+    IonInputPasswordToggle,
+    IonIcon,
     IonButton,
     IonSpinner,
   ],
@@ -50,7 +50,7 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
 export class RegisterPage {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
-  private router = inject(Router);
+  private nav = inject(NavController);
   private toast = inject(ToastController);
 
   readonly loading = signal(false);
@@ -80,7 +80,7 @@ export class RegisterPage {
     try {
       await this.auth.register(email, password, full_name.trim());
       await this.showToast('Cuenta creada. ¡Bienvenido a CiudadActiva!', 'success');
-      await this.router.navigateByUrl('/home', { replaceUrl: true });
+      await this.nav.navigateRoot('/home');
     } catch (error) {
       await this.showToast(authErrorMessage(error), 'danger');
     } finally {

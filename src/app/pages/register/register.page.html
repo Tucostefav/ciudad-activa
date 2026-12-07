@@ -1,68 +1,88 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/login"></ion-back-button>
+      <ion-back-button defaultHref="/login" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>Crear cuenta</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <ion-list>
-      <ion-item>
-        <ion-input
-          label="Nombre completo"
-          labelPlacement="floating"
-          formControlName="full_name"
-          errorText="Escribe tu nombre"
-        ></ion-input>
-      </ion-item>
+<ion-content>
+  <div class="auth">
+    <div class="brand fade-in">
+      <span class="logo"><ion-icon name="person-add-outline" aria-hidden="true"></ion-icon></span>
+      <h1>Únete</h1>
+      <p>Crea tu cuenta de ciudadano para reportar incidencias.</p>
+    </div>
 
-      <ion-item>
-        <ion-input
-          label="Correo electrónico"
-          labelPlacement="floating"
-          type="email"
-          formControlName="email"
-          errorText="Ingresa un correo válido"
-        ></ion-input>
-      </ion-item>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Nombre completo"
+        labelPlacement="floating"
+        autocomplete="name"
+        formControlName="full_name"
+        errorText="Escribe tu nombre"
+      >
+        <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
 
-      <ion-item>
-        <ion-input
-          label="Contraseña"
-          labelPlacement="floating"
-          type="password"
-          formControlName="password"
-          errorText="Mínimo 6 caracteres"
-        ></ion-input>
-      </ion-item>
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Correo electrónico"
+        labelPlacement="floating"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        errorText="Ingresa un correo válido"
+      >
+        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
 
-      <ion-item>
-        <ion-input
-          label="Repite la contraseña"
-          labelPlacement="floating"
-          type="password"
-          formControlName="confirm"
-        ></ion-input>
-      </ion-item>
-    </ion-list>
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Contraseña"
+        labelPlacement="floating"
+        type="password"
+        autocomplete="new-password"
+        formControlName="password"
+        errorText="Mínimo 6 caracteres"
+      >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
 
-    @if (form.hasError('mismatch') && form.controls.confirm.touched) {
-      <ion-note color="danger" class="ion-padding-start">Las contraseñas no coinciden.</ion-note>
-    }
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Repite la contraseña"
+        labelPlacement="floating"
+        type="password"
+        autocomplete="new-password"
+        formControlName="confirm"
+        [errorText]="form.hasError('mismatch') ? 'Las contraseñas no coinciden' : 'Repite la contraseña'"
+      >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
 
-    <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="loading()">
-      @if (loading()) {
-        <ion-spinner name="crescent"></ion-spinner>
-      } @else {
-        Registrarme
+      @if (form.hasError('mismatch') && form.controls.confirm.touched) {
+      <p class="mismatch">Las contraseñas no coinciden.</p>
       }
-    </ion-button>
-  </form>
 
-  <ion-note class="ion-text-center ion-margin-top" style="display: block">
-    Las cuentas nuevas se crean como ciudadano.
-  </ion-note>
+      <ion-button type="submit" expand="block" size="large" [disabled]="loading()">
+        @if (loading()) {
+        <ion-spinner name="crescent"></ion-spinner>
+        } @else { Registrarme }
+      </ion-button>
+    </form>
+
+    <p class="switch">
+      Las cuentas nuevas se crean como ciudadano.
+      <br />
+      ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </div>
 </ion-content>

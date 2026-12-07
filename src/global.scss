@@ -10,20 +10,20 @@
  */
 
 /* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import '@ionic/angular/css/core.css';
 
 /* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
 /* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
 /**
  * Ionic Dark Mode
@@ -35,3 +35,410 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Fuente Inter incluida en la app (funciona sin conexión en el APK) */
+@import '@fontsource-variable/inter/index.css';
+
+/* Estilos base del mapa (Leaflet) */
+@import 'leaflet/dist/leaflet.css';
+
+/* Sistema visual de CiudadActiva
+ * ----------------------------------------------------------------------------
+ * Clases compartidas por todas las pantallas; así cada página mantiene poco CSS.
+ */
+
+body {
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+ion-toolbar {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-fab-button {
+  --border-radius: 18px;
+  --box-shadow: 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+ion-segment {
+  --background: var(--app-surface-muted);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+ion-segment-button {
+  --border-radius: 10px;
+  --indicator-box-shadow: none;
+  --indicator-color: transparent;
+  --color: var(--app-text-muted);
+  --color-checked: var(--ion-color-primary);
+  --padding-start: 6px;
+  --padding-end: 6px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+
+  // La opción elegida se marca como una pastilla blanca en lugar de la línea de Material
+  &::part(indicator) {
+    height: 100%;
+    padding: 0;
+  }
+
+  &::part(indicator-background) {
+    height: 100%;
+    border-radius: 10px;
+    background: var(--app-surface);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+}
+
+ion-input.app-field,
+ion-textarea.app-field,
+ion-select.app-field {
+  --border-radius: 12px;
+  --background: var(--app-surface);
+  margin-bottom: 14px;
+}
+
+ion-tab-bar {
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+ion-tab-button {
+  font-weight: 600;
+  letter-spacing: 0;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+/* Encabezado grande de cada pantalla */
+.page-head {
+  padding: 8px 20px 12px;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--app-text-muted);
+  }
+}
+
+.page-body {
+  padding: 0 16px 96px;
+}
+
+.section-title {
+  margin: 24px 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-muted);
+}
+
+/* Tarjeta base */
+.app-card {
+  display: block;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+/* Cuadro con icono de color (categoría, acciones) */
+.icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 22px;
+  color: var(--badge-color, var(--ion-color-primary));
+  background: color-mix(in srgb, var(--badge-color, var(--ion-color-primary)) 14%, transparent);
+}
+
+/* Contadores del inicio */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 14px 12px;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--stat-color, var(--ion-color-primary));
+  }
+
+  strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--app-text-muted);
+  }
+}
+
+/* Chip de estado: color propio por estado, con fondo suave */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 14%, transparent);
+
+  ion-icon {
+    font-size: 14px;
+  }
+}
+
+.status-received {
+  --status-color: var(--status-received);
+}
+.status-in_review {
+  --status-color: var(--status-in-review);
+}
+.status-in_progress {
+  --status-color: var(--status-in-progress);
+}
+.status-resolved {
+  --status-color: var(--status-resolved);
+}
+.status-rejected {
+  --status-color: var(--status-rejected);
+}
+.status-cancelled {
+  --status-color: var(--status-cancelled);
+}
+
+/* Entrada suave de listas y tarjetas */
+.fade-in {
+  animation: app-fade-in 280ms ease-out both;
+}
+
+@keyframes app-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+}
+
+/* Marcador del mapa: gota del color del estado */
+.map-pin {
+  span {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--status-color, var(--ion-color-primary));
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  }
+}
+
+.map-pin.status-received span {
+  background: var(--ion-color-primary);
+}
+.map-pin.status-in_review span {
+  background: var(--ion-color-tertiary);
+}
+.map-pin.status-in_progress span {
+  background: var(--ion-color-warning);
+}
+.map-pin.status-resolved span {
+  background: var(--ion-color-success);
+}
+.map-pin.status-rejected span {
+  background: var(--ion-color-danger);
+}
+.map-pin.status-cancelled span {
+  background: #94a3b8;
+}
+
+/* Punto azul de "mi ubicación" en el mapa */
+.map-me span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(var(--ion-color-primary-rgb), 0.25);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  font-family: var(--ion-font-family);
+}
+
+.leaflet-container {
+  font-family: var(--ion-font-family);
+}
+
+/* Encabezado de las listas (Mis reportes, Reportes entrantes) */
+.list-header ion-toolbar {
+  --padding-top: 0;
+  --padding-bottom: 6px;
+}
+
+.list-header .page-head {
+  padding: calc(env(safe-area-inset-top) + 16px) 8px 4px;
+}
+
+.list-body {
+  padding-top: 8px;
+}
+
+/* Globo de los marcadores del mapa */
+.map-popup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+
+  small {
+    color: var(--app-text-muted);
+  }
+
+  strong {
+    font-size: 15px;
+  }
+
+  button {
+    align-self: stretch;
+    margin-top: 6px;
+    padding: 9px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--ion-color-primary);
+  }
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+}
+
+/* Pantallas de inicio de sesión y registro */
+.auth {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 24px 40px;
+
+  ion-input ion-icon[slot='start'] {
+    margin-right: 8px;
+    color: var(--app-text-muted);
+  }
+
+  ion-button[type='submit'] {
+    margin-top: 8px;
+  }
+}
+
+.brand {
+  text-align: center;
+  margin: 24px 0 32px;
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 26px;
+    font-size: 40px;
+    color: #fff;
+    background: var(--ion-color-primary);
+    box-shadow: 0 12px 30px rgba(var(--ion-color-primary-rgb), 0.35);
+  }
+
+  h1 {
+    margin: 18px 0 6px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--app-text-muted);
+    line-height: 1.5;
+  }
+}
+
+.switch {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--app-text-muted);
+
+  a {
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ion-color-primary);
+  }
+}
+
+.mismatch {
+  margin: -6px 4px 12px;
+  font-size: 13px;
+  color: var(--ion-color-danger);
+}

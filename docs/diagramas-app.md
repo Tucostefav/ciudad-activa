@@ -169,8 +169,13 @@ sequenceDiagram
 | `/reports/new` | ReportsFormPage | Ciudadano |
 | `/reports/:id` | ReportsDetailPage | Cualquier usuario con sesión (Firestore solo entrega el reporte al dueño, al funcionario y al admin) |
 | `/management` | ManagementPage | Funcionario municipal |
+| `/management/:id` | ReportsDetailPage | Detalle abierto desde Reportes entrantes |
 | `/admin` | AdminPage | Administrador |
-| `/map` | MapPage | Cualquier usuario con sesión |
+| `/map` | MapPage | Cualquier usuario con sesión (el ciudadano ve sus reportes; funcionario y admin, todos) |
+| `/map/:id` | ReportsDetailPage | Detalle abierto desde un marcador del mapa |
+| `/profile` | ProfilePage | Cualquier usuario con sesión (datos de la cuenta y cerrar sesión) |
+
+Todas las rutas con sesión cuelgan de `TabsPage`, una ruta sin segmento propio que dibuja la barra de pestañas inferior. Cada rol ve sus pestañas: el ciudadano Inicio, Reportes, Mapa y Perfil; el funcionario cambia Reportes por Entrantes; el administrador, por Admin. Cada pestaña guarda su propia pila de pantallas, por eso el detalle existe en `/reports/:id`, `/management/:id` y `/map/:id`.
 
 `authGuard` revisa que haya sesión y `roleGuard` revisa además el rol indicado en `data.roles` de la ruta. Desde la Fase 2 el rol sale del perfil en Firestore (ya no es simulado), y las reglas de Firestore lo vuelven a comprobar del lado del servidor.
 
@@ -189,10 +194,10 @@ flowchart TD
   R -- Ciudadano --> H[Inicio y Mis reportes]
   R -- Funcionario --> M[Reportes entrantes]
   R -- Administrador --> D[Panel de administración]
-  H --> MENU[Menú lateral: navegar entre páginas]
-  M --> MENU
-  D --> MENU
-  MENU --> F([Cerrar sesión])
+  H --> TABS[Barra de pestañas: Inicio, lista del rol, Mapa y Perfil]
+  M --> TABS
+  D --> TABS
+  TABS --> F([Perfil: cerrar sesión])
   F --> L
 ```
 

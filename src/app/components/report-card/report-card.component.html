@@ -1,18 +1,24 @@
-<ion-card button="true">
-  <ion-card-header>
-    <ion-card-subtitle>{{ categoryName() || 'Sin categoría' }}</ion-card-subtitle>
-    <ion-card-title>{{ report().title }}</ion-card-title>
-  </ion-card-header>
+<button type="button" class="app-card card fade-in">
+  <span class="icon-badge" [style.--badge-color]="visual().color">
+    <ion-icon [name]="visual().icon" aria-hidden="true"></ion-icon>
+  </span>
 
-  <ion-card-content>
-    <ion-chip [color]="statusColors[report().status]">{{ statusLabels[report().status] }}</ion-chip>
-    <p class="meta">
+  <span class="body">
+    <span class="title">{{ report().title }}</span>
+    <span class="meta">
+      {{ categoryName() || 'Sin categoría' }}
       @if (report().created_at; as created) {
-        {{ created.toDate() | date: 'dd/MM/yyyy HH:mm' }}
+        · {{ created.toDate() | date: 'd MMM, HH:mm' }}
       }
-      @if (showOwner()) {
-        · {{ report().owner_name }}
-      }
-    </p>
-  </ion-card-content>
-</ion-card>
+    </span>
+    @if (showOwner()) {
+      <span class="meta">
+        <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        {{ report().owner_name }}
+      </span>
+    }
+    <app-status-chip [status]="report().status"></app-status-chip>
+  </span>
+
+  <ion-icon class="chevron" name="chevron-forward" aria-hidden="true"></ion-icon>
+</button>

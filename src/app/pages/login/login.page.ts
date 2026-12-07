@@ -1,17 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
-  IonItem,
-  IonList,
+  IonInputPasswordToggle,
   IonSpinner,
-  IonText,
   IonTitle,
   IonToolbar,
+  NavController,
   ToastController,
 } from '@ionic/angular';
 
@@ -22,7 +22,6 @@ import { SessionService } from '../../services/session.service';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
   imports: [
     ReactiveFormsModule,
     RouterLink,
@@ -30,19 +29,18 @@ import { SessionService } from '../../services/session.service';
     IonToolbar,
     IonTitle,
     IonContent,
-    IonList,
-    IonItem,
     IonInput,
+    IonInputPasswordToggle,
+    IonIcon,
     IonButton,
     IonSpinner,
-    IonText,
   ],
 })
 export class LoginPage {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private session = inject(SessionService);
-  private router = inject(Router);
+  private nav = inject(NavController);
   private toast = inject(ToastController);
 
   readonly loading = signal(false);
@@ -55,7 +53,7 @@ export class LoginPage {
   ionViewWillEnter(): void {
     // Si ya hay sesión guardada no tiene sentido mostrar el login
     if (this.session.isLoggedIn()) {
-      this.router.navigateByUrl('/home', { replaceUrl: true });
+      void this.nav.navigateRoot('/home');
     }
   }
 
@@ -71,7 +69,8 @@ export class LoginPage {
     try {
       await this.auth.login(email, password);
       this.form.reset();
-      await this.router.navigateByUrl('/home', { replaceUrl: true });
+      // navigateRoot arma de cero las pestañas con el rol de esta sesión
+      await this.nav.navigateRoot('/home');
     } catch (error) {
       await this.showToast(authErrorMessage(error), 'danger');
     } finally {

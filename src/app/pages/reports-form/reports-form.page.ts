@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
   ActionSheetController,
   IonBackButton,
@@ -11,20 +10,17 @@ import {
   IonHeader,
   IonIcon,
   IonInput,
-  IonItem,
-  IonList,
-  IonNote,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonTextarea,
   IonTitle,
   IonToolbar,
+  NavController,
   ToastController,
 } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { cameraOutline, closeCircleOutline, imagesOutline, locateOutline } from 'ionicons/icons';
+import { map } from 'rxjs';
 
+import { LocationMapComponent } from '../../components/location-map/location-map.component';
+import { type CategoryVisual, categoryVisual } from '../../models/category-visuals';
 import type { NewReportImage } from '../../models/report-image.model';
 import { DataService } from '../../services/data.service';
 import { LocationError, type LocationErrorReason, LocationService } from '../../services/location.service';
@@ -49,23 +45,19 @@ const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
     IonBackButton,
     IonTitle,
     IonContent,
-    IonList,
-    IonItem,
     IonInput,
     IonTextarea,
-    IonSelect,
-    IonSelectOption,
     IonButton,
     IonIcon,
-    IonNote,
     IonSpinner,
+    LocationMapComponent,
   ],
 })
 export class ReportsFormPage {
   private fb = inject(FormBuilder);
   private data = inject(DataService);
   private session = inject(SessionService);
-  private router = inject(Router);
+  private nav = inject(NavController);
   private toast = inject(ToastController);
   private actionSheet = inject(ActionSheetController);
   private photos = inject(PhotoService);
@@ -90,8 +82,26 @@ export class ReportsFormPage {
     longitude: [null as number | null, [Validators.required, Validators.min(-180), Validators.max(180)]],
   });
 
-  constructor() {
-    addIcons({ locateOutline, cameraOutline, imagesOutline, closeCircleOutline });
+  // Coordenadas válidas escritas o tomadas del GPS, para mostrarlas en el mapa
+  readonly coords = toSignal(
+    this.form.valueChanges.pipe(
+      map(() => {
+        const { latitude, longitude } = this.form.controls;
+        return latitude.valid && longitude.valid
+          ? { latitude: Number(latitude.value), longitude: Number(longitude.value) }
+          : null;
+      }),
+    ),
+    { initialValue: null },
+  );
+
+  visualOf(id: string, name: string): CategoryVisual {
+    return categoryVisual(id, name);
+  }
+
+  selectCategory(id: string): void {
+    this.form.controls.category_id.setValue(id);
+    this.form.controls.category_id.markAsTouched();
   }
 
   // La foto es opcional: el usuario elige si la toma con la cámara o la busca en la galería
@@ -148,7 +158,7 @@ export class ReportsFormPage {
     const user = this.session.current();
     if (this.form.invalid || !user) {
       this.form.markAllAsTouched();
-      await this.showToast('Completa el título, la categoría y la ubicación.', 'warning');
+      await this.showToast('Completa la categoría, el título y la ubicación.', 'warning');
       return;
     }
 
@@ -169,7 +179,7 @@ export class ReportsFormPage {
       await this.showToast('Reporte enviado con éxito', 'success');
       this.form.reset();
       this.photo.set(null);
-      await this.router.navigateByUrl('/reports', { replaceUrl: true });
+      await this.nav.navigateBack('/reports');
     } catch {
       await this.showToast('No se pudo guardar el reporte. Intenta de nuevo.', 'danger');
     } finally {

@@ -1,103 +1,133 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/reports"></ion-back-button>
+      <ion-back-button defaultHref="/reports" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>Nuevo reporte</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <ion-list>
-      <ion-item>
-        <ion-input
-          label="Título"
-          labelPlacement="floating"
-          formControlName="title"
-          [counter]="true"
-          maxlength="80"
-          errorText="Escribe un título corto"
-        ></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-select label="Categoría" labelPlacement="floating" formControlName="category_id" interface="action-sheet">
-          @for (category of categories(); track category.id) {
-            <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-
-      <ion-item>
-        <ion-textarea
-          label="Descripción (opcional)"
-          labelPlacement="floating"
-          formControlName="description"
-          [autoGrow]="true"
-          [counter]="true"
-          maxlength="500"
-        ></ion-textarea>
-      </ion-item>
-
-      <ion-item>
-        <ion-input
-          label="Latitud"
-          labelPlacement="floating"
-          type="number"
-          formControlName="latitude"
-          errorText="Latitud entre -90 y 90"
-        ></ion-input>
-      </ion-item>
-
-      <ion-item>
-        <ion-input
-          label="Longitud"
-          labelPlacement="floating"
-          type="number"
-          formControlName="longitude"
-          errorText="Longitud entre -180 y 180"
-        ></ion-input>
-      </ion-item>
-    </ion-list>
-
-    <ion-button fill="outline" expand="block" (click)="useMyLocation()" [disabled]="locating()">
-      <ion-icon slot="start" name="locate-outline"></ion-icon>
-      {{ locating() ? 'Obteniendo ubicación...' : 'Usar mi ubicación actual' }}
-    </ion-button>
-
-    <div class="photo">
-      @if (photoPreview(); as preview) {
-        <img [src]="preview" alt="Foto de la incidencia" />
-        <ion-button fill="clear" color="danger" size="small" (click)="removePhoto()">
-          <ion-icon slot="start" name="close-circle-outline"></ion-icon>
-          Quitar foto
-        </ion-button>
-      } @else {
-        <ion-button fill="outline" expand="block" (click)="choosePhoto()" [disabled]="loadingPhoto()">
-          @if (loadingPhoto()) {
-            <ion-spinner name="crescent" slot="start"></ion-spinner>
-            Procesando foto...
-          } @else {
-            <ion-icon slot="start" name="camera-outline"></ion-icon>
-            Agregar foto (opcional)
-          }
-        </ion-button>
+<ion-content>
+  <form class="page-body" [formGroup]="form" (ngSubmit)="submit()">
+    <p class="section-title">¿Qué tipo de incidencia es?</p>
+    @if (categories().length === 0) {
+    <p class="hint warning">No hay categorías cargadas. Pide al administrador que las cree.</p>
+    }
+    <div class="categories" role="radiogroup" aria-label="Categoría">
+      @for (category of categories(); track category.id) {
+      <button
+        type="button"
+        role="radio"
+        class="category"
+        [class.on]="form.controls.category_id.value === category.id"
+        [attr.aria-checked]="form.controls.category_id.value === category.id"
+        [style.--badge-color]="visualOf(category.id, category.name).color"
+        (click)="selectCategory(category.id)"
+      >
+        <span class="icon-badge">
+          <ion-icon [name]="visualOf(category.id, category.name).icon" aria-hidden="true"></ion-icon>
+        </span>
+        {{ category.name }}
+      </button>
       }
     </div>
-
-    @if (categories().length === 0) {
-      <ion-note color="warning" class="ion-padding-top" style="display: block">
-        No hay categorías cargadas. Pide al administrador que las cree.
-      </ion-note>
+    @if (form.controls.category_id.touched && form.controls.category_id.invalid) {
+    <p class="hint error">Elige una categoría.</p>
     }
 
-    <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="saving() || loadingPhoto()">
-      @if (saving()) {
+    <p class="section-title">Detalles</p>
+    <ion-input
+      class="app-field"
+      fill="outline"
+      label="Título"
+      labelPlacement="floating"
+      formControlName="title"
+      placeholder="Poste de luz apagado"
+      [counter]="true"
+      maxlength="80"
+      errorText="Escribe un título corto"
+    ></ion-input>
+    <ion-textarea
+      class="app-field"
+      fill="outline"
+      label="Descripción (opcional)"
+      labelPlacement="floating"
+      formControlName="description"
+      [autoGrow]="true"
+      [counter]="true"
+      maxlength="500"
+    ></ion-textarea>
+
+    <p class="section-title">Foto</p>
+    @if (photoPreview(); as preview) {
+    <div class="photo fade-in">
+      <img [src]="preview" alt="Foto de la incidencia" />
+      <button type="button" class="photo-remove" (click)="removePhoto()" aria-label="Quitar foto">
+        <ion-icon name="close-circle-outline"></ion-icon>
+      </button>
+    </div>
+    } @else {
+    <button type="button" class="app-card picker" (click)="choosePhoto()" [disabled]="loadingPhoto()">
+      <span class="icon-badge" style="--badge-color: var(--ion-color-tertiary)">
+        @if (loadingPhoto()) {
         <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+        <ion-icon name="camera" aria-hidden="true"></ion-icon>
+        }
+      </span>
+      <span>
+        <strong>{{ loadingPhoto() ? 'Procesando foto…' : 'Agregar foto' }}</strong>
+        <small>Opcional · cámara o galería</small>
+      </span>
+    </button>
+    }
+
+    <p class="section-title">Ubicación</p>
+    <button type="button" class="app-card picker" (click)="useMyLocation()" [disabled]="locating()">
+      <span class="icon-badge" style="--badge-color: var(--ion-color-secondary)">
+        @if (locating()) {
+        <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+        <ion-icon name="locate" aria-hidden="true"></ion-icon>
+        }
+      </span>
+      <span>
+        <strong>{{ locating() ? 'Obteniendo ubicación…' : 'Usar mi ubicación actual' }}</strong>
+        <small>Con el GPS del teléfono</small>
+      </span>
+    </button>
+
+    @if (coords(); as c) {
+    <app-location-map class="fade-in" [latitude]="c.latitude" [longitude]="c.longitude"></app-location-map>
+    }
+
+    <div class="coords">
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Latitud"
+        labelPlacement="floating"
+        type="number"
+        formControlName="latitude"
+        errorText="Entre -90 y 90"
+      ></ion-input>
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Longitud"
+        labelPlacement="floating"
+        type="number"
+        formControlName="longitude"
+        errorText="Entre -180 y 180"
+      ></ion-input>
+    </div>
+
+    <ion-button type="submit" expand="block" size="large" [disabled]="saving() || loadingPhoto()">
+      @if (saving()) {
+      <ion-spinner name="crescent"></ion-spinner>
       } @else {
-        Enviar reporte
-      }
+      <ion-icon slot="start" name="paper-plane-outline"></ion-icon>
+      Enviar reporte }
     </ion-button>
   </form>
 </ion-content>

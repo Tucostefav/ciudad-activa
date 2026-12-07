@@ -1,5 +1,7 @@
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
 import type { ApplicationConfig } from '@angular/core';
-import { inject, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
+import { LOCALE_ID, inject, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { connectAuthEmulator, getAuth, provideAuth } from '@angular/fire/auth';
 import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
@@ -17,9 +19,13 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { AuthService } from './services/auth.service';
 
+// Fechas en español ("5 dic", "lunes"...)
+registerLocaleData(localeEs);
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    { provide: LOCALE_ID, useValue: 'es' },
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular({ mode: 'md' }),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),

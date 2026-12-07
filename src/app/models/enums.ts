@@ -17,15 +17,28 @@ export const STATUS_LABELS: Record<ReportStatus, string> = {
   cancelled: 'Cancelado',
 };
 
-// Color de Ionic que usa cada estado en los chips
+// Color de Ionic que usa cada estado (botones y marcadores)
 export const STATUS_COLORS: Record<ReportStatus, string> = {
-  received: 'medium',
+  received: 'primary',
   in_review: 'tertiary',
   in_progress: 'warning',
   resolved: 'success',
   rejected: 'danger',
-  cancelled: 'dark',
+  cancelled: 'medium',
 };
+
+// Icono de Ionicons de cada estado (chips, línea de tiempo y botones)
+export const STATUS_ICONS: Record<ReportStatus, string> = {
+  received: 'paper-plane-outline',
+  in_review: 'search-outline',
+  in_progress: 'construct-outline',
+  resolved: 'checkmark-circle-outline',
+  rejected: 'close-circle-outline',
+  cancelled: 'ban-outline',
+};
+
+// Estados en los que el reporte ya no se atiende
+export const CLOSED_STATUS: ReportStatus[] = ['resolved', 'rejected', 'cancelled'];
 
 // A qué estados puede pasar el funcionario desde cada estado
 export const NEXT_STATUS: Record<ReportStatus, ReportStatus[]> = {

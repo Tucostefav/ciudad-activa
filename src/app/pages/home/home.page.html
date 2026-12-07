@@ -1,61 +1,84 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Inicio</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="ion-padding">
+<ion-content>
   @if (user(); as u) {
-    <h2>Hola, {{ u.full_name }}</h2>
-    <p class="role">{{ roleLabels[u.role] }}</p>
+  <header class="page-head home-head">
+    <div>
+      <p>{{ greeting() }},</p>
+      <h1>{{ firstName() }}</h1>
+    </div>
+    <a class="avatar" routerLink="/profile" aria-label="Mi perfil">
+      <ion-icon name="person-circle-outline"></ion-icon>
+    </a>
+  </header>
 
-    @switch (u.role) {
-      @case ('citizen') {
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Mis reportes</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <p>Consulta las incidencias que has reportado y en qué estado se encuentran.</p>
-            <ion-button fill="clear" routerLink="/reports">Ver mis reportes</ion-button>
-          </ion-card-content>
-        </ion-card>
-      }
-      @case ('officer') {
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Reportes entrantes</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <p>Revisa los reportes de los ciudadanos y actualiza su estado.</p>
-            <ion-button fill="clear" routerLink="/management">Ir a la gestión</ion-button>
-          </ion-card-content>
-        </ion-card>
-      }
-      @case ('admin') {
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Panel de administración</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>
-            <p>Gestiona las categorías de incidencia y consulta los indicadores.</p>
-            <ion-button fill="clear" routerLink="/admin">Abrir el panel</ion-button>
-          </ion-card-content>
-        </ion-card>
-      }
-    }
+  <div class="page-body">
+    @switch (u.role) { @case ('citizen') {
+    <a class="hero fade-in" routerLink="/reports/new">
+      <span class="hero-icon"><ion-icon name="add-circle" aria-hidden="true"></ion-icon></span>
+      <span>
+        <strong>Reportar una incidencia</strong>
+        <small>Toma una foto y marca la ubicación</small>
+      </span>
+      <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+    </a>
+    } @case ('officer') {
+    <a class="hero fade-in" routerLink="/management">
+      <span class="hero-icon"><ion-icon name="clipboard" aria-hidden="true"></ion-icon></span>
+      <span>
+        <strong>Reportes entrantes</strong>
+        <small>Revisa y actualiza el estado de los reportes</small>
+      </span>
+      <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+    </a>
+    } @case ('admin') {
+    <a class="hero fade-in" routerLink="/map">
+      <span class="hero-icon"><ion-icon name="map" aria-hidden="true"></ion-icon></span>
+      <span>
+        <strong>Mapa de la ciudad</strong>
+        <small>Todos los reportes en tiempo real</small>
+      </span>
+      <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+    </a>
+    } }
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Mapa de incidencias</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <p>Ubica los reportes de la ciudad en el mapa.</p>
-        <ion-button fill="clear" routerLink="/map">Ver mapa</ion-button>
-      </ion-card-content>
-    </ion-card>
+    <p class="section-title">{{ u.role === 'citizen' ? 'Tus reportes' : 'Resumen de la ciudad' }}</p>
+    <div class="stat-grid fade-in">
+      @for (stat of stats(); track stat.label) {
+      <div class="stat-card" [style.--stat-color]="stat.color">
+        <ion-icon [name]="stat.icon" aria-hidden="true"></ion-icon>
+        <strong>{{ reports() === undefined ? '–' : stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+      </div>
+      }
+    </div>
+
+    <a class="map-link app-card" routerLink="/map">
+      <span class="icon-badge" style="--badge-color: var(--ion-color-secondary)">
+        <ion-icon name="location" aria-hidden="true"></ion-icon>
+      </span>
+      <span>
+        <strong>Ver en el mapa</strong>
+        <small>{{ u.role === 'citizen' ? 'Dónde están tus reportes' : 'Reportes ubicados en tiempo real' }}</small>
+      </span>
+      <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+    </a>
+
+    <p class="section-title">Recientes</p>
+    @if (reports() === undefined) {
+    <app-report-skeleton [count]="2"></app-report-skeleton>
+    } @else { @for (report of recent(); track report.id) {
+    <app-report-card
+      [report]="report"
+      [categoryName]="categoryNames()[report.category_id]"
+      [showOwner]="u.role !== 'citizen'"
+      [routerLink]="detailUrl(report.id)"
+    ></app-report-card>
+    } @empty {
+    <app-empty-state
+      icon="file-tray-outline"
+      title="Sin reportes todavía"
+      [message]="u.role === 'citizen' ? 'Cuando reportes una incidencia la verás aquí.' : 'Aún no llegan reportes de los ciudadanos.'"
+    ></app-empty-state>
+    } }
+  </div>
   }
 </ion-content>
