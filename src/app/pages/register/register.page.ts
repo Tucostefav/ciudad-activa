@@ -9,8 +9,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonInput,
-  IonInputPasswordToggle,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -40,8 +38,6 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
     IonBackButton,
     IonTitle,
     IonContent,
-    IonInput,
-    IonInputPasswordToggle,
     IonIcon,
     IonButton,
     IonSpinner,
@@ -54,6 +50,7 @@ export class RegisterPage {
   private toast = inject(ToastController);
 
   readonly loading = signal(false);
+  readonly showPassword = signal(false);
 
   form = this.fb.nonNullable.group(
     {
@@ -65,13 +62,20 @@ export class RegisterPage {
     { validators: samePassword },
   );
 
+  // El error se muestra solo después de tocar el campo o intentar enviar
+  showError(name: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
+  }
+
+  mismatch(): boolean {
+    return this.form.hasError('mismatch') && this.form.controls.confirm.touched;
+  }
+
   async submit(): Promise<void> {
     if (this.form.invalid) {
+      // Los errores se muestran debajo de cada campo
       this.form.markAllAsTouched();
-      const message = this.form.hasError('mismatch')
-        ? 'Las contraseñas no coinciden.'
-        : 'Completa todos los campos correctamente.';
-      await this.showToast(message, 'warning');
       return;
     }
 

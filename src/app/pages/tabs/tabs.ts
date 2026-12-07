@@ -43,3 +43,8 @@ export function reportDetailUrl(role: UserRole | null | undefined, id: string): 
       return ['/map', id];
   }
 }
+
+// Pantallas de pantalla completa, sin la barra de pestañas
+export function hidesTabBar(url: string): boolean {
+  return url.split(/[?#]/)[0].endsWith('/reports/new');
+}
