@@ -1,4 +1,4 @@
-import { reportDetailUrl, tabsForRole } from './tabs';
+import { hidesTabBar, reportDetailUrl, tabsForRole } from './tabs';
 
 describe('Pestañas por rol', () => {
   it('el ciudadano ve sus reportes y no la gestión', () => {
@@ -21,5 +21,12 @@ describe('Pestañas por rol', () => {
     expect(reportDetailUrl('citizen', 'r1')).toEqual(['/reports', 'r1']);
     expect(reportDetailUrl('officer', 'r1')).toEqual(['/management', 'r1']);
     expect(reportDetailUrl('admin', 'r1')).toEqual(['/map', 'r1']);
+  });
+
+  it('esconde la barra solo al crear un reporte', () => {
+    expect(hidesTabBar('/reports/new')).toBe(true);
+    expect(hidesTabBar('/reports/new?x=1')).toBe(true);
+    expect(hidesTabBar('/reports')).toBe(false);
+    expect(hidesTabBar('/reports/abc123')).toBe(false);
   });
 });

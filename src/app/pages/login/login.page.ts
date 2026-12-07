@@ -6,8 +6,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonInput,
-  IonInputPasswordToggle,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -29,8 +27,6 @@ import { SessionService } from '../../services/session.service';
     IonToolbar,
     IonTitle,
     IonContent,
-    IonInput,
-    IonInputPasswordToggle,
     IonIcon,
     IonButton,
     IonSpinner,
@@ -44,11 +40,18 @@ export class LoginPage {
   private toast = inject(ToastController);
 
   readonly loading = signal(false);
+  readonly showPassword = signal(false);
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
+
+  // El error se muestra solo después de tocar el campo o intentar enviar
+  showError(name: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
+  }
 
   ionViewWillEnter(): void {
     // Si ya hay sesión guardada no tiene sentido mostrar el login
@@ -59,8 +62,8 @@ export class LoginPage {
 
   async submit(): Promise<void> {
     if (this.form.invalid) {
+      // Los errores se muestran debajo de cada campo
       this.form.markAllAsTouched();
-      await this.showToast('Revisa el correo y la contraseña (mínimo 6 caracteres).', 'warning');
       return;
     }
 

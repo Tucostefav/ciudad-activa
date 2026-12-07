@@ -7,11 +7,10 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
   IonIcon,
-  IonInput,
   IonSpinner,
-  IonTextarea,
   IonTitle,
   IonToolbar,
   NavController,
@@ -45,8 +44,7 @@ const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
     IonBackButton,
     IonTitle,
     IonContent,
-    IonInput,
-    IonTextarea,
+    IonFooter,
     IonButton,
     IonIcon,
     IonSpinner,
@@ -67,6 +65,8 @@ export class ReportsFormPage {
   readonly saving = signal(false);
   readonly locating = signal(false);
   readonly loadingPhoto = signal(false);
+  // Muestra los campos para escribir latitud y longitud a mano
+  readonly showManual = signal(false);
   // Foto ya comprimida, lista para guardarse con el reporte
   readonly photo = signal<NewReportImage | null>(null);
   readonly photoPreview = computed(() => {
@@ -94,6 +94,28 @@ export class ReportsFormPage {
     ),
     { initialValue: null },
   );
+
+  // Valor del formulario como signal, para que el progreso se recalcule al escribir
+  private readonly formValue = toSignal(this.form.valueChanges);
+
+  // Qué datos obligatorios ya están completos (categoría, título y ubicación)
+  readonly steps = computed(() => {
+    this.formValue();
+    const { category_id, title, latitude, longitude } = this.form.controls;
+    return {
+      category: category_id.valid,
+      title: title.valid && !!title.value?.trim(),
+      location: latitude.valid && longitude.valid,
+    };
+  });
+
+  readonly completed = computed(() => Object.values(this.steps()).filter(Boolean).length);
+
+  // El error se muestra solo después de que el usuario tocó el campo o intentó enviar
+  showError(name: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
+  }
 
   visualOf(id: string, name: string): CategoryVisual {
     return categoryVisual(id, name);
@@ -148,6 +170,8 @@ export class ReportsFormPage {
       this.form.patchValue({ latitude, longitude });
     } catch (error) {
       const reason = error instanceof LocationError ? error.reason : 'unavailable';
+      // Sin GPS, se abren los campos para escribirla a mano
+      this.showManual.set(true);
       await this.showToast(LOCATION_MESSAGES[reason], 'warning');
     } finally {
       this.locating.set(false);
@@ -156,8 +180,16 @@ export class ReportsFormPage {
 
   async submit(): Promise<void> {
     const user = this.session.current();
-    if (this.form.invalid || !user) {
+    if (this.form.invalid || !user || !this.steps().title) {
       this.form.markAllAsTouched();
+      // Lleva al usuario al primer paso que le falta
+      setTimeout(
+        () =>
+          document
+            .querySelector('app-reports-form .field-error')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+        50,
+      );
       await this.showToast('Completa la categoría, el título y la ubicación.', 'warning');
       return;
     }
@@ -188,7 +220,8 @@ export class ReportsFormPage {
   }
 
   private async showToast(message: string, color: string): Promise<void> {
-    const toast = await this.toast.create({ message, duration: 2500, color });
+    // El aviso aparece encima del botón de enviar, sin taparlo
+    const toast = await this.toast.create({ message, duration: 2500, color, positionAnchor: 'submit-bar' });
     await toast.present();
   }
 }

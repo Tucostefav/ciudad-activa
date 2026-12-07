@@ -8,126 +8,221 @@
 </ion-header>
 
 <ion-content>
-  <form class="page-body" [formGroup]="form" (ngSubmit)="submit()">
-    <p class="section-title">¿Qué tipo de incidencia es?</p>
-    @if (categories().length === 0) {
-    <p class="hint warning">No hay categorías cargadas. Pide al administrador que las cree.</p>
-    }
-    <div class="categories" role="radiogroup" aria-label="Categoría">
-      @for (category of categories(); track category.id) {
-      <button
-        type="button"
-        role="radio"
-        class="category"
-        [class.on]="form.controls.category_id.value === category.id"
-        [attr.aria-checked]="form.controls.category_id.value === category.id"
-        [style.--badge-color]="visualOf(category.id, category.name).color"
-        (click)="selectCategory(category.id)"
-      >
-        <span class="icon-badge">
-          <ion-icon [name]="visualOf(category.id, category.name).icon" aria-hidden="true"></ion-icon>
+  <form id="report-form" class="page-body" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="intro">
+      <h1>Reportar una incidencia</h1>
+      <p>Cuéntanos qué pasa y dónde. Podrás seguir su atención en tiempo real.</p>
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="completed()" aria-valuemin="0" aria-valuemax="3">
+        <span [style.width.%]="(completed() / 3) * 100"></span>
+      </div>
+      <small>{{ completed() }} de 3 datos obligatorios</small>
+    </div>
+
+    <!-- 1. Categoría -->
+    <section class="step">
+      <header class="step-head">
+        <span class="step-num" [class.done]="steps().category">
+          @if (steps().category) {
+          <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+          } @else { 1 }
         </span>
-        {{ category.name }}
-      </button>
+        <div>
+          <h2>Tipo de incidencia</h2>
+          <p>Elige la categoría que mejor la describe</p>
+        </div>
+      </header>
+
+      @if (categories().length === 0) {
+      <p class="field-error">No hay categorías cargadas. Pide al administrador que las cree.</p>
       }
-    </div>
-    @if (form.controls.category_id.touched && form.controls.category_id.invalid) {
-    <p class="hint error">Elige una categoría.</p>
-    }
+      <div class="categories" role="radiogroup" aria-label="Categoría">
+        @for (category of categories(); track category.id) {
+        <button
+          type="button"
+          role="radio"
+          class="category"
+          [class.on]="form.controls.category_id.value === category.id"
+          [attr.aria-checked]="form.controls.category_id.value === category.id"
+          [style.--badge-color]="visualOf(category.id, category.name).color"
+          (click)="selectCategory(category.id)"
+        >
+          <span class="icon-badge">
+            <ion-icon [name]="visualOf(category.id, category.name).icon" aria-hidden="true"></ion-icon>
+          </span>
+          <span class="category-name">{{ category.name }}</span>
+          <ion-icon class="category-check" name="checkmark-circle" aria-hidden="true"></ion-icon>
+        </button>
+        }
+      </div>
+      @if (showError('category_id')) {
+      <p class="field-error"><ion-icon name="alert-circle-outline"></ion-icon>Elige una categoría.</p>
+      }
+    </section>
 
-    <p class="section-title">Detalles</p>
-    <ion-input
-      class="app-field"
-      fill="outline"
-      label="Título"
-      labelPlacement="floating"
-      formControlName="title"
-      placeholder="Poste de luz apagado"
-      [counter]="true"
-      maxlength="80"
-      errorText="Escribe un título corto"
-    ></ion-input>
-    <ion-textarea
-      class="app-field"
-      fill="outline"
-      label="Descripción (opcional)"
-      labelPlacement="floating"
-      formControlName="description"
-      [autoGrow]="true"
-      [counter]="true"
-      maxlength="500"
-    ></ion-textarea>
+    <!-- 2. Detalles -->
+    <section class="step">
+      <header class="step-head">
+        <span class="step-num" [class.done]="steps().title">
+          @if (steps().title) {
+          <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+          } @else { 2 }
+        </span>
+        <div>
+          <h2>Detalles</h2>
+          <p>Un título corto y, si quieres, más contexto</p>
+        </div>
+      </header>
 
-    <p class="section-title">Foto</p>
-    @if (photoPreview(); as preview) {
-    <div class="photo fade-in">
-      <img [src]="preview" alt="Foto de la incidencia" />
-      <button type="button" class="photo-remove" (click)="removePhoto()" aria-label="Quitar foto">
-        <ion-icon name="close-circle-outline"></ion-icon>
-      </button>
-    </div>
-    } @else {
-    <button type="button" class="app-card picker" (click)="choosePhoto()" [disabled]="loadingPhoto()">
-      <span class="icon-badge" style="--badge-color: var(--ion-color-tertiary)">
+      <label class="field">
+        <span class="field-label">
+          Título
+          <small>{{ form.controls.title.value?.length ?? 0 }}/80</small>
+        </span>
+        <span class="field-box" [class.invalid]="showError('title')">
+          <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+          <input
+            type="text"
+            formControlName="title"
+            maxlength="80"
+            placeholder="Poste de luz apagado"
+            enterkeyhint="next"
+          />
+        </span>
+        @if (showError('title')) {
+        <span class="field-error"><ion-icon name="alert-circle-outline"></ion-icon>Escribe un título corto.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field-label">
+          Descripción <small>Opcional · {{ form.controls.description.value?.length ?? 0 }}/500</small>
+        </span>
+        <span class="field-box">
+          <textarea
+            formControlName="description"
+            maxlength="500"
+            rows="4"
+            placeholder="Desde cuándo pasa, qué tan grave es, alguna referencia del lugar…"
+          ></textarea>
+        </span>
+      </label>
+    </section>
+
+    <!-- 3. Foto -->
+    <section class="step">
+      <header class="step-head">
+        <span class="step-num optional" [class.done]="!!photo()">
+          @if (photo()) {
+          <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+          } @else {
+          <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+          }
+        </span>
+        <div>
+          <h2>Foto <span class="tag">Opcional</span></h2>
+          <p>Ayuda al funcionario a entender la incidencia</p>
+        </div>
+      </header>
+
+      @if (photoPreview(); as preview) {
+      <div class="photo fade-in">
+        <img [src]="preview" alt="Foto de la incidencia" />
+        <div class="photo-actions">
+          <button type="button" (click)="choosePhoto()">
+            <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>Cambiar
+          </button>
+          <button type="button" (click)="removePhoto()">
+            <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>Quitar foto
+          </button>
+        </div>
+      </div>
+      } @else {
+      <button type="button" class="dropzone" (click)="choosePhoto()" [disabled]="loadingPhoto()">
         @if (loadingPhoto()) {
         <ion-spinner name="crescent"></ion-spinner>
+        <strong>Procesando foto…</strong>
         } @else {
-        <ion-icon name="camera" aria-hidden="true"></ion-icon>
+        <span class="icon-badge"><ion-icon name="camera" aria-hidden="true"></ion-icon></span>
+        <strong>Agregar foto</strong>
+        <small>Toma una foto o elígela de la galería</small>
         }
-      </span>
-      <span>
-        <strong>{{ loadingPhoto() ? 'Procesando foto…' : 'Agregar foto' }}</strong>
-        <small>Opcional · cámara o galería</small>
-      </span>
-    </button>
-    }
+      </button>
+      }
+    </section>
 
-    <p class="section-title">Ubicación</p>
-    <button type="button" class="app-card picker" (click)="useMyLocation()" [disabled]="locating()">
-      <span class="icon-badge" style="--badge-color: var(--ion-color-secondary)">
+    <!-- 4. Ubicación -->
+    <section class="step">
+      <header class="step-head">
+        <span class="step-num" [class.done]="steps().location">
+          @if (steps().location) {
+          <ion-icon name="checkmark" aria-hidden="true"></ion-icon>
+          } @else { 3 }
+        </span>
+        <div>
+          <h2>Ubicación</h2>
+          <p>Dónde está la incidencia</p>
+        </div>
+      </header>
+
+      @if (coords(); as c) {
+      <div class="location-ready fade-in">
+        <app-location-map [latitude]="c.latitude" [longitude]="c.longitude"></app-location-map>
+        <div class="location-row">
+          <span class="icon-badge" style="--badge-color: var(--ion-color-success)">
+            <ion-icon name="location" aria-hidden="true"></ion-icon>
+          </span>
+          <span>
+            <strong>Ubicación lista</strong>
+            <small>{{ c.latitude.toFixed(5) }}, {{ c.longitude.toFixed(5) }}</small>
+          </span>
+          <button type="button" class="link" (click)="useMyLocation()" [disabled]="locating()">
+            {{ locating() ? 'Buscando…' : 'Actualizar' }}
+          </button>
+        </div>
+      </div>
+      } @else {
+      <button type="button" class="locate" (click)="useMyLocation()" [disabled]="locating()">
         @if (locating()) {
         <ion-spinner name="crescent"></ion-spinner>
         } @else {
         <ion-icon name="locate" aria-hidden="true"></ion-icon>
-        }
-      </span>
-      <span>
-        <strong>{{ locating() ? 'Obteniendo ubicación…' : 'Usar mi ubicación actual' }}</strong>
-        <small>Con el GPS del teléfono</small>
-      </span>
-    </button>
+        } {{ locating() ? 'Obteniendo ubicación…' : 'Usar mi ubicación actual' }}
+      </button>
+      @if (showError('latitude') || showError('longitude')) {
+      <p class="field-error"><ion-icon name="alert-circle-outline"></ion-icon>Agrega la ubicación de la incidencia.</p>
+      } }
 
-    @if (coords(); as c) {
-    <app-location-map class="fade-in" [latitude]="c.latitude" [longitude]="c.longitude"></app-location-map>
-    }
+      <button type="button" class="link manual-toggle" (click)="showManual.set(!showManual())">
+        <ion-icon [name]="showManual() ? 'chevron-up' : 'chevron-down'" aria-hidden="true"></ion-icon>
+        {{ showManual() ? 'Ocultar coordenadas' : 'Escribir las coordenadas a mano' }}
+      </button>
 
-    <div class="coords">
-      <ion-input
-        class="app-field"
-        fill="outline"
-        label="Latitud"
-        labelPlacement="floating"
-        type="number"
-        formControlName="latitude"
-        errorText="Entre -90 y 90"
-      ></ion-input>
-      <ion-input
-        class="app-field"
-        fill="outline"
-        label="Longitud"
-        labelPlacement="floating"
-        type="number"
-        formControlName="longitude"
-        errorText="Entre -180 y 180"
-      ></ion-input>
-    </div>
-
-    <ion-button type="submit" expand="block" size="large" [disabled]="saving() || loadingPhoto()">
-      @if (saving()) {
-      <ion-spinner name="crescent"></ion-spinner>
-      } @else {
-      <ion-icon slot="start" name="paper-plane-outline"></ion-icon>
-      Enviar reporte }
-    </ion-button>
+      @if (showManual()) {
+      <div class="coords fade-in">
+        <label class="field">
+          <span class="field-label">Latitud</span>
+          <span class="field-box" [class.invalid]="showError('latitude')">
+            <input type="number" inputmode="decimal" step="any" formControlName="latitude" placeholder="8.98236" />
+          </span>
+        </label>
+        <label class="field">
+          <span class="field-label">Longitud</span>
+          <span class="field-box" [class.invalid]="showError('longitude')">
+            <input type="number" inputmode="decimal" step="any" formControlName="longitude" placeholder="-79.51987" />
+          </span>
+        </label>
+      </div>
+      }
+    </section>
   </form>
 </ion-content>
+
+<ion-footer id="submit-bar" class="ion-no-border submit-bar">
+  <ion-button expand="block" size="large" (click)="submit()" [disabled]="saving() || loadingPhoto()">
+    @if (saving()) {
+    <ion-spinner name="crescent"></ion-spinner>
+    } @else {
+    <ion-icon slot="start" name="paper-plane-outline"></ion-icon>
+    Enviar reporte }
+  </ion-button>
+</ion-footer>
