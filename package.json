@@ -29,6 +29,7 @@
     "@capacitor/android": "8.5.3",
     "@capacitor/camera": "8.2.7",
     "@capacitor/core": "8.5.3",
+    "@capacitor/geolocation": "8.2.6",
     "@capacitor/preferences": "8.0.1",
     "@ionic/angular": "^9.0.0",
     "firebase": "^12.18.0",

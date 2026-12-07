@@ -31,6 +31,11 @@
 
     <!-- Permissions -->
 
+    <!-- Ubicación del reporte; se pide al usuario en tiempo de ejecución -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- La ubicación también se puede escribir a mano, así que el GPS no es obligatorio -->
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Cámara para la foto del reporte; se pide al usuario en tiempo de ejecución -->
     <uses-permission android:name="android.permission.CAMERA" />
