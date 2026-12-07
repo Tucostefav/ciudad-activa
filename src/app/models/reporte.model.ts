@@ -12,6 +12,7 @@ export interface Report {
   latitude: number;
   longitude: number;
   status: ReportStatus;
+  has_image?: boolean; // true si tiene foto en report_images (mismo id del reporte)
   created_at?: Timestamp;
   updated_at?: Timestamp;
 }

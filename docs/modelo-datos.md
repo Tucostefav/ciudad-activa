@@ -12,6 +12,7 @@ erDiagram
     CATEGORIES ||--o{ REPORTS : "clasifica"
     REPORTS ||--o{ REPORT_STATUS_HISTORY : "tiene"
     REPORTS ||--o{ COMMENTS : "recibe"
+    REPORTS ||--o| REPORT_IMAGES : "tiene foto"
 
     USERS {
         string id PK "uid de Firebase"
@@ -34,8 +35,20 @@ erDiagram
         number latitude
         number longitude
         string status
+        boolean has_image
         timestamp created_at
         timestamp updated_at
+    }
+    REPORT_IMAGES {
+        string id PK "mismo id del reporte"
+        string report_id FK
+        string owner_uid FK
+        string content_type
+        string data "base64"
+        number size_bytes
+        number width
+        number height
+        timestamp created_at
     }
     REPORT_STATUS_HISTORY {
         string id PK
@@ -89,10 +102,28 @@ erDiagram
 | `latitude` | number | Sí | Coordenada de la ubicación (-90 a 90). |
 | `longitude` | number | Sí | Coordenada de la ubicación (-180 a 180). |
 | `status` | string | Sí | `received`, `in_review`, `in_progress`, `resolved`, `rejected` o `cancelled`. Siempre nace en `received`. |
+| `has_image` | boolean | No | `true` si el reporte tiene foto en `report_images`. No cambia después de creado. |
 | `created_at` | timestamp | Sí | Fecha de creación (`serverTimestamp()`). |
 | `updated_at` | timestamp | Sí | Fecha del último cambio de estado. |
 
 `cancelled` es el borrado lógico: el ciudadano cancela su reporte en lugar de borrarlo, así se conserva el historial.
+
+### `report_images`
+
+Foto de la incidencia (HU-11). Hay como máximo una por reporte y su id es el mismo del reporte.
+
+| Campo | Tipo | Oblig. | Descripción / regla |
+|---|---|---|---|
+| `id` | string (id) | Sí | Igual al id del reporte. |
+| `report_id` | string (ref) | Sí | Reporte al que pertenece la foto. |
+| `owner_uid` | string (ref) | Sí | Ciudadano que subió la foto. Debe ser el dueño del reporte. |
+| `content_type` | string | Sí | Tipo de imagen. La app siempre guarda `image/jpeg`. |
+| `data` | string | Sí | La imagen en base64, ya reducida (máx. 1024 px y 700 KB). |
+| `size_bytes` | number | Sí | Peso real de la imagen. |
+| `width`, `height` | number | Sí | Tamaño en píxeles después de reducirla. |
+| `created_at` | timestamp | Sí | Fecha en que se guardó (`serverTimestamp()`). |
+
+> **Por qué la foto está en Firestore y no en Storage.** La guía de la Fase 3 usa Firebase Storage, pero desde 2024 Storage exige el plan Blaze (con tarjeta) y el proyecto se mantiene en el plan gratuito Spark. Por eso la foto se reduce en el teléfono y se guarda en base64 en una colección aparte. Está separada de `reports` para que las listas no descarguen las fotos: la foto se lee una sola vez, al abrir el detalle. El límite es 700 KB (y no los 5 MB de la guía) porque un documento de Firestore no puede pasar de 1 MiB y el base64 ocupa un tercio más.
 
 ### `report_status_history`
 
@@ -137,6 +168,10 @@ Las reglas están en [`firestore.rules`](../firestore.rules).
   - **Crear:** solo a su propio nombre (`owner_uid`), en estado `received` y con título, categoría y coordenadas válidas.
   - **Actualizar:** solo pueden cambiar `status` y `updated_at`. El funcionario puede poner cualquier estado válido; el dueño solo puede pasarlo a `cancelled` y únicamente si está en `received` o `in_review`.
   - **Borrar:** nadie (se usa borrado lógico).
+- `report_images` (cumple el papel de `storage.rules`):
+  - **Leer:** el dueño del reporte, el funcionario y el administrador.
+  - **Crear:** solo junto con el reporte (en el mismo lote), a nombre de quien escribe, en un reporte suyo marcado con `has_image`. Solo imágenes (`image/jpeg`, `image/png` o `image/webp`), de máximo 700 KB y sin campos extra.
+  - **Actualizar y borrar:** nadie.
 - `report_status_history`: lo crea solo el funcionario a su propio nombre; lo leen el funcionario, el admin y el dueño del reporte. No se modifica ni se borra.
 - `categories` es de solo lectura desde la app.
 - Cualquier colección no declarada queda cerrada.
@@ -173,3 +208,11 @@ Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaro
 | Ciudadano lee el historial de su reporte | Permitido |
 | Ciudadano cancela su reporte en `in_review` | Permitido |
 | Borrado físico de un reporte | Rechazado |
+| Crear un reporte con foto JPEG (mismo lote) | Permitido |
+| Subir un archivo que no es imagen (`application/pdf`) | Rechazado |
+| Subir una imagen de más de 700 KB | Rechazado |
+| Guardar la foto a nombre de otro usuario | Rechazado |
+| Poner una foto en el reporte de otra persona | Rechazado |
+| Otro ciudadano lee la foto de un reporte ajeno | Rechazado |
+| Funcionario lee la foto de un reporte | Permitido |
+| Cambiar o borrar una foto ya guardada | Rechazado |

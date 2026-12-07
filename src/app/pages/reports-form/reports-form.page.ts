@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
+  ActionSheetController,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -22,14 +23,24 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { locateOutline } from 'ionicons/icons';
+import { cameraOutline, closeCircleOutline, imagesOutline, locateOutline } from 'ionicons/icons';
 
+import type { NewReportImage } from '../../models/report-image.model';
 import { DataService } from '../../services/data.service';
+import { LocationError, type LocationErrorReason, LocationService } from '../../services/location.service';
+import { CameraPermissionDeniedError, PhotoService, type PhotoSource } from '../../services/photo.service';
 import { SessionService } from '../../services/session.service';
+
+const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
+  'permission-denied': 'Permite el acceso a la ubicación en los ajustes del teléfono o escríbela a mano.',
+  disabled: 'Activa la ubicación (GPS) del teléfono o escríbela a mano.',
+  unavailable: 'No se pudo obtener la ubicación. Escríbela a mano.',
+};
 
 @Component({
   selector: 'app-reports-form',
   templateUrl: './reports-form.page.html',
+  styleUrls: ['./reports-form.page.scss'],
   imports: [
     ReactiveFormsModule,
     IonHeader,
@@ -56,10 +67,20 @@ export class ReportsFormPage {
   private session = inject(SessionService);
   private router = inject(Router);
   private toast = inject(ToastController);
+  private actionSheet = inject(ActionSheetController);
+  private photos = inject(PhotoService);
+  private location = inject(LocationService);
 
   readonly categories = toSignal(this.data.getCategories(), { initialValue: [] });
   readonly saving = signal(false);
   readonly locating = signal(false);
+  readonly loadingPhoto = signal(false);
+  // Foto ya comprimida, lista para guardarse con el reporte
+  readonly photo = signal<NewReportImage | null>(null);
+  readonly photoPreview = computed(() => {
+    const photo = this.photo();
+    return photo ? `data:${photo.content_type};base64,${photo.data}` : null;
+  });
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(80)]],
@@ -70,31 +91,57 @@ export class ReportsFormPage {
   });
 
   constructor() {
-    addIcons({ locateOutline });
+    addIcons({ locateOutline, cameraOutline, imagesOutline, closeCircleOutline });
   }
 
-  // Toma la ubicación del dispositivo. En la Fase 3 se cambia por el plugin
-  // Geolocation de Capacitor para pedir el permiso nativo en Android.
-  useMyLocation(): void {
-    if (!navigator.geolocation) {
-      this.showToast('Este dispositivo no permite obtener la ubicación.', 'warning');
-      return;
+  // La foto es opcional: el usuario elige si la toma con la cámara o la busca en la galería
+  async choosePhoto(): Promise<void> {
+    const sheet = await this.actionSheet.create({
+      header: 'Foto de la incidencia',
+      buttons: [
+        { text: 'Tomar foto', icon: 'camera-outline', handler: () => void this.loadPhoto('camera') },
+        { text: 'Elegir de la galería', icon: 'images-outline', handler: () => void this.loadPhoto('gallery') },
+        { text: 'Cancelar', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+  }
+
+  removePhoto(): void {
+    this.photo.set(null);
+  }
+
+  private async loadPhoto(source: PhotoSource): Promise<void> {
+    this.loadingPhoto.set(true);
+    try {
+      const photo = await this.photos.pick(source);
+      if (photo) {
+        this.photo.set(photo);
+      }
+    } catch (error) {
+      if (error instanceof CameraPermissionDeniedError) {
+        await this.showToast('Permite el uso de la cámara en los ajustes del teléfono para tomar la foto.', 'warning');
+      } else {
+        await this.showToast('No se pudo cargar la foto. Intenta con otra.', 'danger');
+      }
+    } finally {
+      this.loadingPhoto.set(false);
     }
+  }
+
+  // Toma la ubicación del dispositivo. En Android el plugin Geolocation pide el permiso
+  // nativo; si el usuario lo niega o el GPS está apagado, puede escribirla a mano.
+  async useMyLocation(): Promise<void> {
     this.locating.set(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        this.form.patchValue({
-          latitude: Number(pos.coords.latitude.toFixed(6)),
-          longitude: Number(pos.coords.longitude.toFixed(6)),
-        });
-        this.locating.set(false);
-      },
-      () => {
-        this.locating.set(false);
-        this.showToast('No se pudo obtener la ubicación. Escríbela a mano.', 'warning');
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    try {
+      const { latitude, longitude } = await this.location.getCurrentPosition();
+      this.form.patchValue({ latitude, longitude });
+    } catch (error) {
+      const reason = error instanceof LocationError ? error.reason : 'unavailable';
+      await this.showToast(LOCATION_MESSAGES[reason], 'warning');
+    } finally {
+      this.locating.set(false);
+    }
   }
 
   async submit(): Promise<void> {
@@ -117,9 +164,11 @@ export class ReportsFormPage {
           longitude: Number(value.longitude),
         },
         user,
+        this.photo() ?? undefined,
       );
       await this.showToast('Reporte enviado con éxito', 'success');
       this.form.reset();
+      this.photo.set(null);
       await this.router.navigateByUrl('/reports', { replaceUrl: true });
     } catch {
       await this.showToast('No se pudo guardar el reporte. Intenta de nuevo.', 'danger');

@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
   AlertController,
@@ -15,6 +15,7 @@ import {
   IonChip,
   IonContent,
   IonHeader,
+  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -27,7 +28,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
-import { catchError, map, of } from 'rxjs';
+import { catchError, filter, from, map, of, switchMap, take } from 'rxjs';
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { CANCELLABLE_STATUS, NEXT_STATUS, STATUS_COLORS, STATUS_LABELS } from '../../models/enums';
@@ -61,6 +62,7 @@ import { SessionService } from '../../services/session.service';
     IonNote,
     IonButton,
     IonSpinner,
+    IonImg,
     EmptyStateComponent,
   ],
 })
@@ -80,6 +82,17 @@ export class ReportsDetailPage {
   readonly report = toSignal(
     this.data.getReport(this.id).pipe(
       map((r) => r ?? null),
+      catchError(() => of(null)),
+    ),
+  );
+
+  // Foto del reporte: undefined mientras carga, null si no se pudo leer
+  readonly imageUrl = toSignal(
+    toObservable(this.report).pipe(
+      filter((r): r is Report => !!r?.has_image),
+      take(1),
+      switchMap((r) => from(this.data.getReportImage(r.id))),
+      map((image) => (image ? `data:${image.content_type};base64,${image.data}` : null)),
       catchError(() => of(null)),
     ),
   );
