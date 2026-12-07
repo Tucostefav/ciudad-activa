@@ -32,4 +32,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Cámara para la foto del reporte; se pide al usuario en tiempo de ejecución -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- La app también funciona en equipos sin cámara (puede elegir la foto de la galería) -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
