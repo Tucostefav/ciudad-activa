@@ -13,7 +13,9 @@ service cloud.firestore {
 
     // Perfil de cada usuario (el id del documento es su uid)
     match /users/{uid} {
-      allow read: if signedIn();
+      // Cada quien lee su perfil; el funcionario y el admin pueden leer los de todos
+      allow read: if signedIn()
+                  && (request.auth.uid == uid || role() in ['officer', 'admin']);
 
       // Al registrarse solo puede crear su propio perfil y siempre como ciudadano
       allow create: if signedIn()
@@ -47,10 +49,9 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      // El ciudadano ve sus reportes; el funcionario y el admin ven todos
-      allow read: if signedIn()
-                  && (resource.data.owner_uid == request.auth.uid
-                      || role() in ['officer', 'admin']);
+      // Cualquier usuario con sesión ve los reportes de la ciudad (mapa y detalle).
+      // Modificarlos sigue limitado: el dueño solo cancela y el funcionario cambia el estado
+      allow read: if signedIn();
 
       // Crear: solo a su nombre, en el estado inicial y con los datos mínimos
       allow create: if signedIn()
@@ -78,9 +79,8 @@ service cloud.firestore {
 
     // Historial de cambios de estado
     match /report_status_history/{historyId} {
-      allow read: if signedIn()
-                  && (role() in ['officer', 'admin']
-                      || get(/databases/$(database)/documents/reports/$(resource.data.report_id)).data.owner_uid == request.auth.uid);
+      // Se lee igual que el reporte: cualquier usuario con sesión
+      allow read: if signedIn();
       allow create: if signedIn()
                     && role() == 'officer'
                     && request.resource.data.changed_by_user_id == request.auth.uid;
@@ -91,10 +91,8 @@ service cloud.firestore {
     // el proyecto usa el plan Spark (sin Storage); estas reglas cumplen el papel de
     // storage.rules: limitan por usuario, por tipo de archivo y por tamaño.
     match /report_images/{reportId} {
-      // La ve quien ve el reporte: su dueño, el funcionario y el administrador
-      allow read: if signedIn()
-                  && (resource.data.owner_uid == request.auth.uid
-                      || role() in ['officer', 'admin']);
+      // La ve quien ve el reporte: cualquier usuario con sesión
+      allow read: if signedIn();
 
       // Se crea junto con el reporte (en el mismo lote): getAfter() ve el reporte
       // como queda después de guardar, así que debe ser del mismo usuario y tener foto

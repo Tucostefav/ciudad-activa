@@ -1,7 +1,7 @@
 <ion-content [scrollY]="false">
   <div #mapElement class="map"></div>
 
-  <div class="overlay">
+  <div class="overlay" appEnter>
     <div class="panel">
       <div class="panel-head">
         <span class="icon-badge"><ion-icon name="map" aria-hidden="true"></ion-icon></span>
@@ -9,8 +9,7 @@
           <strong>Mapa de incidencias</strong>
           <small>
             <span class="live" aria-hidden="true"></span>
-            En vivo · {{ visible().length }} {{ visible().length === 1 ? 'reporte' : 'reportes' }} {{ isCitizen() ?
-            'tuyos' : '' }}
+            En vivo · {{ visible().length }} {{ visible().length === 1 ? 'reporte' : 'reportes' }} en la ciudad
           </small>
         </span>
       </div>

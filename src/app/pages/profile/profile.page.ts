@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { IonContent, IonIcon, NavController } from '@ionic/angular';
 
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { ROLE_LABELS } from '../../models/enums';
 import { AuthService } from '../../services/auth.service';
 import { SessionService } from '../../services/session.service';
@@ -11,7 +12,7 @@ import { SessionService } from '../../services/session.service';
   template: `
     <ion-content>
       @if (user(); as u) {
-        <div class="hero fade-in">
+        <div class="hero" appEnter="self">
           <div class="avatar">{{ initials() }}</div>
           <h1>{{ u.full_name }}</h1>
           <span class="role"
@@ -19,7 +20,7 @@ import { SessionService } from '../../services/session.service';
           >
         </div>
 
-        <div class="page-body">
+        <div class="page-body" appEnter>
           <p class="section-title">Cuenta</p>
           <div class="app-card list">
             <div class="row">
@@ -105,7 +106,7 @@ import { SessionService } from '../../services/session.service';
       cursor: pointer;
     }
   `,
-  imports: [IonContent, IonIcon],
+  imports: [EnterAnimationDirective, IonContent, IonIcon],
 })
 export class ProfilePage {
   private auth = inject(AuthService);

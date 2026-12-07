@@ -13,7 +13,7 @@
     <ion-skeleton-text [animated]="true" class="skeleton-photo"></ion-skeleton-text>
     <app-report-skeleton [count]="2"></app-report-skeleton>
     } @else if (report(); as r) {
-    <div class="fade-in">
+    <div appEnter>
       @if (r.has_image) {
       <div class="photo">
         @if (imageUrl() === undefined) {
@@ -44,7 +44,7 @@
       <div class="app-card info">
         <div class="row">
           <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
-          <span><small>Reportado por</small>{{ r.owner_name }}</span>
+          <span><small>Reportado por</small>{{ reporter() }}</span>
         </div>
         @if (r.created_at; as created) {
         <div class="row">

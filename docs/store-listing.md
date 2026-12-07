@@ -29,6 +29,7 @@ Para ciudadanos
 • Crea reportes con título, descripción, categoría y ubicación.
 • Adjunta una foto como evidencia.
 • Consulta el estado de tus reportes: recibido, en revisión, en proceso o resuelto.
+• Mira en el mapa las incidencias reportadas en tu ciudad.
 • Recibe una notificación cuando tu reporte cambia de estado.
 • Cancela un reporte mientras todavía no esté en proceso.
 
@@ -38,7 +39,8 @@ Para funcionarios municipales
 
 Seguridad
 • Inicio de sesión con correo y contraseña.
-• Cada ciudadano solo ve y modifica sus propios reportes.
+• Los reportes de la ciudad son visibles para todos, sin mostrar quién los hizo.
+• Cada ciudadano solo modifica sus propios reportes.
 • Solo el personal autorizado puede cambiar el estado de una incidencia.
 
 CiudadActiva es un proyecto académico de la asignatura Desarrollo de Aplicaciones Móviles. GovTech Istmo S.A. es una empresa ficticia.

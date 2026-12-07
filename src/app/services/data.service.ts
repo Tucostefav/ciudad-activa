@@ -40,7 +40,7 @@ export class DataService {
     return collectionData(q, { idField: 'id' }) as Observable<Report[]>;
   }
 
-  // Lo que cada rol puede leer según las reglas: el ciudadano solo los suyos
+  // Reportes del inicio: el ciudadano ve los suyos; el funcionario y el admin, todos
   getVisibleReports(user: SessionData): Observable<Report[]> {
     return user.role === 'citizen' ? this.getReportsByOwner(user.uid) : this.getReports();
   }

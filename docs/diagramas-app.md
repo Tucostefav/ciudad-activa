@@ -167,11 +167,11 @@ sequenceDiagram
 | `/home` | HomePage | Cualquier usuario con sesión |
 | `/reports` | ReportsPage | Ciudadano |
 | `/reports/new` | ReportsFormPage | Ciudadano |
-| `/reports/:id` | ReportsDetailPage | Cualquier usuario con sesión (Firestore solo entrega el reporte al dueño, al funcionario y al admin) |
+| `/reports/:id` | ReportsDetailPage | Cualquier usuario con sesión (solo el dueño ve el botón de cancelar y solo el funcionario el de cambiar estado) |
 | `/management` | ManagementPage | Funcionario municipal |
 | `/management/:id` | ReportsDetailPage | Detalle abierto desde Reportes entrantes |
 | `/admin` | AdminPage | Administrador |
-| `/map` | MapPage | Cualquier usuario con sesión (el ciudadano ve sus reportes; funcionario y admin, todos) |
+| `/map` | MapPage | Cualquier usuario con sesión: todos ven los reportes de la ciudad |
 | `/map/:id` | ReportsDetailPage | Detalle abierto desde un marcador del mapa |
 | `/profile` | ProfilePage | Cualquier usuario con sesión (datos de la cuenta y cerrar sesión) |
 

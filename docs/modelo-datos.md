@@ -162,17 +162,17 @@ Las consultas que filtran por un campo y ordenan por otro necesitan índice comp
 Las reglas están en [`firestore.rules`](../firestore.rules).
 
 - Toda lectura exige usuario autenticado.
-- `users`: cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol; solo un `admin` cambia el rol de otro usuario. Los perfiles no se borran desde la app.
+- `users`: cada quien lee su propio perfil; el funcionario y el administrador pueden leer los de todos. Cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol; solo un `admin` cambia el rol de otro usuario. Los perfiles no se borran desde la app.
 - `reports`:
-  - **Leer:** el ciudadano solo ve sus reportes; el funcionario y el administrador ven todos.
+  - **Leer:** cualquier usuario con sesión, porque el mapa muestra los reportes de toda la ciudad. La app no le muestra a otros ciudadanos quién hizo el reporte (sí al dueño, al funcionario y al administrador), aunque `owner_name` va dentro del documento. La lista "Mis reportes" sigue filtrando por `owner_uid`.
   - **Crear:** solo a su propio nombre (`owner_uid`), en estado `received` y con título, categoría y coordenadas válidas.
   - **Actualizar:** solo pueden cambiar `status` y `updated_at`. El funcionario puede poner cualquier estado válido; el dueño solo puede pasarlo a `cancelled` y únicamente si está en `received` o `in_review`.
   - **Borrar:** nadie (se usa borrado lógico).
 - `report_images` (cumple el papel de `storage.rules`):
-  - **Leer:** el dueño del reporte, el funcionario y el administrador.
+  - **Leer:** cualquier usuario con sesión, igual que el reporte.
   - **Crear:** solo junto con el reporte (en el mismo lote), a nombre de quien escribe, en un reporte suyo marcado con `has_image`. Solo imágenes (`image/jpeg`, `image/png` o `image/webp`), de máximo 700 KB y sin campos extra.
   - **Actualizar y borrar:** nadie.
-- `report_status_history`: lo crea solo el funcionario a su propio nombre; lo leen el funcionario, el admin y el dueño del reporte. No se modifica ni se borra.
+- `report_status_history`: lo crea solo el funcionario a su propio nombre; lo lee cualquier usuario con sesión, igual que el reporte. No se modifica ni se borra.
 - `categories` es de solo lectura desde la app.
 - Cualquier colección no declarada queda cerrada.
 
@@ -189,6 +189,8 @@ Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaro
 | Cambiar su nombre | Permitido |
 | Cambiarse el rol a `admin` | Rechazado |
 | Crear el perfil de otro usuario | Rechazado |
+| Un ciudadano lee el perfil de otro usuario | Rechazado |
+| El funcionario lee el perfil de un ciudadano | Permitido |
 | Un `admin` cambia el rol de otro usuario | Permitido |
 | Borrar un perfil | Rechazado |
 | Escribir en `categories` desde la app | Rechazado |
@@ -197,7 +199,7 @@ Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaro
 | Ciudadano crea un reporte a nombre de otro | Rechazado |
 | Crear un reporte sin título | Rechazado |
 | Ciudadano lista sus reportes (`where owner_uid`) | Permitido |
-| Otro ciudadano lee un reporte ajeno | Rechazado |
+| Otro ciudadano lee un reporte ajeno | Permitido |
 | Ciudadano cambia su reporte a `in_progress` | Rechazado |
 | Otro ciudadano cancela un reporte ajeno | Rechazado |
 | Funcionario lista todos los reportes | Permitido |
@@ -213,6 +215,6 @@ Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaro
 | Subir una imagen de más de 700 KB | Rechazado |
 | Guardar la foto a nombre de otro usuario | Rechazado |
 | Poner una foto en el reporte de otra persona | Rechazado |
-| Otro ciudadano lee la foto de un reporte ajeno | Rechazado |
+| Otro ciudadano lee la foto de un reporte ajeno | Permitido |
 | Funcionario lee la foto de un reporte | Permitido |
 | Cambiar o borrar una foto ya guardada | Rechazado |

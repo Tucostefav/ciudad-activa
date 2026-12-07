@@ -97,7 +97,7 @@
     </header>
 
     <main class="wrap">
-      <p class="note">Última actualización: 1 de diciembre de 2026</p>
+      <p class="note">Última actualización: 7 de diciembre de 2026</p>
 
       <p>
         CiudadActiva es una aplicación para que los ciudadanos reporten incidencias urbanas (baches, alumbrado,
@@ -149,10 +149,10 @@
       <p>
         Los datos se guardan en los servicios de Google Firebase (Authentication, Cloud Firestore y Cloud Messaging).
         Las fotografías se reducen en el teléfono antes de enviarse y se guardan junto con el reporte en Cloud
-        Firestore; solo las ven tú y el personal municipal autorizado.
+        Firestore.
         Las contraseñas las gestiona Firebase Authentication y la aplicación nunca las almacena. La información viaja
-        cifrada (HTTPS) y el acceso está protegido por reglas de seguridad: cada ciudadano solo ve y modifica sus
-        propios reportes, y solo los funcionarios autorizados pueden cambiar su estado.
+        cifrada (HTTPS) y el acceso está protegido por reglas de seguridad: cada ciudadano solo modifica sus propios
+        reportes, y solo los funcionarios autorizados pueden cambiar su estado.
       </p>
       <p>
         En el teléfono se guarda únicamente la sesión activa (nombre, correo y rol) para que no tengas que iniciar
@@ -161,8 +161,15 @@
 
       <h2>3. Con quién se comparten</h2>
       <p>
-        Los datos no se venden ni se ceden a terceros. Solo los ven los funcionarios y administradores de CiudadActiva
-        que atienden los reportes, y Google como proveedor de la infraestructura de Firebase.
+        Los datos no se venden ni se ceden a terceros. Los reportes (título, descripción, categoría, foto, ubicación y
+        estado) los pueden ver todos los usuarios con sesión en CiudadActiva, porque el objetivo es que la comunidad
+        conozca las incidencias de su ciudad. La aplicación no muestra a otros ciudadanos quién hizo el reporte: tu
+        nombre se guarda con el reporte y solo se muestra a los funcionarios y administradores que lo atienden. Por
+        eso, evita escribir datos personales en el título o la descripción, o que salgan en la foto.
+      </p>
+      <p>
+        Tu correo y tu perfil solo los ven tú, los funcionarios y los administradores. Google accede a los datos como
+        proveedor de la infraestructura de Firebase.
       </p>
 
       <h2>4. Cuánto tiempo se conservan</h2>
