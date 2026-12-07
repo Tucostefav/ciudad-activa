@@ -19,7 +19,24 @@ classDiagram
     +user
   }
   class ReportsPage {
-    +reports: Report[]
+    +reports
+    +filter
+    +filtered()
+  }
+  class ReportsFormPage {
+    +form
+    +useMyLocation()
+    +submit()
+  }
+  class ReportsDetailPage {
+    +report
+    +history
+    +confirmChange(report, status)
+    +confirmCancel(report)
+  }
+  class ManagementPage {
+    +reports
+    +filter
   }
   class AppComponent {
     +menuOptions()
@@ -49,13 +66,27 @@ classDiagram
   }
   class DataService {
     +getReports() Observable
+    +getReportsByOwner(uid) Observable
+    +getReport(id) Observable
+    +getCategories() Observable
+    +getStatusHistory(reportId) Observable
+    +createReport(data, user) Promise
+    +changeStatus(report, status, officer) Promise
+    +cancelReport(id) Promise
   }
   class Report {
     +id: string
     +owner_uid: string
+    +owner_name: string
     +category_id: string
     +title: string
     +status: ReportStatus
+  }
+  class StatusHistory {
+    +report_id: string
+    +old_status: ReportStatus
+    +new_status: ReportStatus
+    +changed_by_user_id: string
   }
   class User {
     +uid: string
@@ -67,9 +98,15 @@ classDiagram
   HomePage --> SessionService : lee el perfil
   AppComponent --> SessionService : menú por rol
   AppComponent --> AuthService : cerrar sesión
-  ReportsPage --> Report : muestra
+  ReportsPage --> DataService : usa
+  ReportsFormPage --> DataService : usa
+  ReportsDetailPage --> DataService : usa
+  ManagementPage --> DataService : usa
+  ReportsFormPage --> SessionService : uid y nombre
+  ReportsDetailPage --> SessionService : rol
   AuthService --> SessionService : guarda el perfil
   SessionService --> StorageService : Preferences
+  ReportsPage --> Report : muestra
   AuthService --> User : devuelve
   DataService --> Report : devuelve
 ```
@@ -129,6 +166,8 @@ sequenceDiagram
 | `/register` | RegisterPage | Público |
 | `/home` | HomePage | Cualquier usuario con sesión |
 | `/reports` | ReportsPage | Ciudadano |
+| `/reports/new` | ReportsFormPage | Ciudadano |
+| `/reports/:id` | ReportsDetailPage | Cualquier usuario con sesión (Firestore solo entrega el reporte al dueño, al funcionario y al admin) |
 | `/management` | ManagementPage | Funcionario municipal |
 | `/admin` | AdminPage | Administrador |
 | `/map` | MapPage | Cualquier usuario con sesión |
@@ -157,7 +196,48 @@ flowchart TD
   F --> L
 ```
 
+## Secuencia: crear un reporte (sin backend)
+
+```mermaid
+sequenceDiagram
+  actor U as Ciudadano
+  participant P as ReportsFormPage
+  participant S as DataService
+  participant F as Firestore
+  participant L as ReportsPage (suscrita)
+  U->>P: Completa el formulario y confirma
+  P->>P: Valida (formulario reactivo)
+  P->>S: createReport(data, usuario)
+  S->>F: addDoc(status = received, owner_uid, created_at)
+  F->>F: Comprueba las reglas de seguridad
+  F-->>S: id del documento
+  S-->>P: ok
+  P->>U: Toast de éxito y vuelve a la lista
+  F-->>L: La lista muestra el nuevo reporte sin recargar
+```
+
+## Secuencia: el funcionario cambia el estado
+
+```mermaid
+sequenceDiagram
+  actor O as Funcionario
+  participant P as ReportsDetailPage
+  participant S as DataService
+  participant F as Firestore
+  O->>P: Elige el nuevo estado
+  P->>O: ion-alert de confirmación
+  O->>P: Confirma
+  P->>S: changeStatus(report, nuevoEstado, funcionario)
+  S->>F: writeBatch: update reports + set report_status_history
+  F->>F: Reglas: rol officer, solo cambia status
+  F-->>S: ok
+  F-->>P: El detalle y el historial se actualizan solos
+  P->>O: Toast "Estado actualizado"
+```
+
 ## Ciclo de estados de un reporte
+
+El funcionario mueve el reporte por el flujo; el ciudadano solo puede cancelarlo mientras está en `received` o `in_review`.
 
 ```mermaid
 flowchart LR
@@ -165,4 +245,6 @@ flowchart LR
   in_review --> in_progress([En atención])
   in_progress --> resolved([Resuelto])
   in_review --> rejected([Rechazado])
+  received -. ciudadano .-> cancelled([Cancelado])
+  in_review -. ciudadano .-> cancelled
 ```
