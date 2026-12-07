@@ -20,6 +20,3 @@ const DEFAULT_VISUAL: CategoryVisual = { icon: 'pricetag-outline', color: '#2563
 export function categoryVisual(id: string, name = ''): CategoryVisual {
   return VISUALS.find(({ match }) => match.test(id) || match.test(name))?.visual ?? DEFAULT_VISUAL;
 }
-
-// Iconos que usan las categorías (se registran una sola vez con addIcons)
-export const CATEGORY_ICON_NAMES = [...VISUALS.map(({ visual }) => visual.icon), DEFAULT_VISUAL.icon];
