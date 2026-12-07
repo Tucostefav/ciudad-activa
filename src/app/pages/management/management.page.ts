@@ -1,22 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import {
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonLabel,
-  IonMenuButton,
-  IonSegment,
-  IonSegmentButton,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonContent, IonHeader, IonLabel, IonSegment, IonSegmentButton, IonToolbar } from '@ionic/angular';
 import { map } from 'rxjs';
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ReportCardComponent } from '../../components/report-card/report-card.component';
+import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
 import type { ReportStatus } from '../../models/reporte.model';
 import { DataService } from '../../services/data.service';
 
@@ -30,15 +20,12 @@ type Filter = 'pending' | 'in_progress' | 'closed';
     RouterLink,
     IonHeader,
     IonToolbar,
-    IonButtons,
-    IonMenuButton,
-    IonTitle,
     IonContent,
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonSpinner,
     ReportCardComponent,
+    ReportSkeletonComponent,
     EmptyStateComponent,
   ],
 })
@@ -62,6 +49,13 @@ export class ManagementPage {
   readonly filtered = computed(() =>
     (this.reports() ?? []).filter((r) => this.groups[this.filter()].includes(r.status)),
   );
+
+  // Cuántos reportes esperan en cada lista (se muestra en las pestañas del filtro)
+  readonly counts = computed(() => {
+    const list = this.reports() ?? [];
+    const count = (filter: Filter) => list.filter((r) => this.groups[filter].includes(r.status)).length;
+    return { pending: count('pending'), in_progress: count('in_progress') };
+  });
 
   onFilterChange(value: unknown): void {
     this.filter.set(value as Filter);

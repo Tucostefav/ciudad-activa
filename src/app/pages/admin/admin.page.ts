@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonButtons, IonContent, IonHeader, IonMenuButton, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 
@@ -7,19 +7,23 @@ import { EmptyStateComponent } from '../../components/empty-state/empty-state.co
 @Component({
   selector: 'app-admin',
   template: `
-    <ion-header>
-      <ion-toolbar color="primary">
-        <ion-buttons slot="start">
-          <ion-menu-button></ion-menu-button>
-        </ion-buttons>
-        <ion-title>Administración</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
     <ion-content>
-      <app-empty-state icon="settings-outline" message="Aquí se gestionarán las categorías y los indicadores."></app-empty-state>
+      <header class="page-head admin-head">
+        <h1>Administración</h1>
+        <p>Categorías e indicadores de la ciudad</p>
+      </header>
+      <app-empty-state
+        icon="settings-outline"
+        title="Próximamente"
+        message="Aquí se gestionarán las categorías y los indicadores."
+      ></app-empty-state>
     </ion-content>
   `,
-  imports: [IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, EmptyStateComponent],
+  styles: `
+    .admin-head {
+      padding-top: calc(env(safe-area-inset-top) + 24px);
+    }
+  `,
+  imports: [IonContent, EmptyStateComponent],
 })
 export class AdminPage {}

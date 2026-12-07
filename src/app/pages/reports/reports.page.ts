@@ -2,33 +2,27 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
-  IonButtons,
+  IonButton,
   IonContent,
   IonFab,
   IonFabButton,
   IonHeader,
   IonIcon,
   IonLabel,
-  IonMenuButton,
   IonSegment,
   IonSegmentButton,
-  IonSpinner,
-  IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { add } from 'ionicons/icons';
 import { map } from 'rxjs';
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ReportCardComponent } from '../../components/report-card/report-card.component';
-import type { ReportStatus } from '../../models/reporte.model';
+import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { CLOSED_STATUS } from '../../models/enums';
 import { DataService } from '../../services/data.service';
 import { SessionService } from '../../services/session.service';
 
 type Filter = 'active' | 'closed' | 'all';
-
-const CLOSED: ReportStatus[] = ['resolved', 'rejected', 'cancelled'];
 
 @Component({
   selector: 'app-reports',
@@ -37,18 +31,16 @@ const CLOSED: ReportStatus[] = ['resolved', 'rejected', 'cancelled'];
     RouterLink,
     IonHeader,
     IonToolbar,
-    IonButtons,
-    IonMenuButton,
-    IonTitle,
     IonContent,
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonSpinner,
+    IonButton,
     IonFab,
     IonFabButton,
     IonIcon,
     ReportCardComponent,
+    ReportSkeletonComponent,
     EmptyStateComponent,
   ],
 })
@@ -70,17 +62,13 @@ export class ReportsPage {
     const list = this.reports() ?? [];
     switch (this.filter()) {
       case 'active':
-        return list.filter((r) => !CLOSED.includes(r.status));
+        return list.filter((r) => !CLOSED_STATUS.includes(r.status));
       case 'closed':
-        return list.filter((r) => CLOSED.includes(r.status));
+        return list.filter((r) => CLOSED_STATUS.includes(r.status));
       default:
         return list;
     }
   });
-
-  constructor() {
-    addIcons({ add });
-  }
 
   onFilterChange(value: unknown): void {
     this.filter.set(value as Filter);

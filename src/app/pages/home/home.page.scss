@@ -1,8 +1,75 @@
-h2 {
-  margin-bottom: 0;
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: calc(env(safe-area-inset-top) + 24px);
+
+  p {
+    margin: 0;
+  }
 }
 
-.role {
-  margin-top: 4px;
-  color: var(--ion-color-medium);
+.avatar {
+  font-size: 44px;
+  color: var(--ion-color-primary);
+  display: flex;
+}
+
+.hero,
+.map-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+
+  strong {
+    display: block;
+    font-size: 16px;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+  }
+
+  > span:nth-child(2) {
+    flex: 1;
+  }
+}
+
+.hero {
+  padding: 18px;
+  border-radius: 20px;
+  color: #fff;
+  background: var(--ion-color-primary);
+  box-shadow: 0 10px 28px rgba(var(--ion-color-primary-rgb), 0.35);
+
+  small {
+    opacity: 0.85;
+  }
+
+  > ion-icon {
+    font-size: 22px;
+  }
+}
+
+.hero-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  font-size: 28px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.map-link {
+  margin-top: 12px;
+  color: inherit;
+
+  small,
+  > ion-icon {
+    color: var(--app-text-muted);
+  }
 }

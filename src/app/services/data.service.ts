@@ -40,6 +40,11 @@ export class DataService {
     return collectionData(q, { idField: 'id' }) as Observable<Report[]>;
   }
 
+  // Lo que cada rol puede leer según las reglas: el ciudadano solo los suyos
+  getVisibleReports(user: SessionData): Observable<Report[]> {
+    return user.role === 'citizen' ? this.getReportsByOwner(user.uid) : this.getReports();
+  }
+
   getReport(id: string): Observable<Report | undefined> {
     return docData(doc(this.firestore, 'reports', id), { idField: 'id' }) as Observable<Report | undefined>;
   }

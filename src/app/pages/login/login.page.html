@@ -1,49 +1,55 @@
-<ion-header>
-  <ion-toolbar color="primary">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-title>Iniciar sesión</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div class="brand">
-    <h1>CiudadActiva</h1>
-    <p>Reporta las incidencias de tu ciudad</p>
-  </div>
+<ion-content>
+  <div class="auth">
+    <div class="brand fade-in">
+      <span class="logo"><ion-icon name="location" aria-hidden="true"></ion-icon></span>
+      <h1>CiudadActiva</h1>
+      <p>Reporta las incidencias de tu ciudad y sigue su atención en tiempo real.</p>
+    </div>
 
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <ion-list>
-      <ion-item>
-        <ion-input
-          label="Correo electrónico"
-          labelPlacement="floating"
-          type="email"
-          formControlName="email"
-          errorText="Ingresa un correo válido"
-        ></ion-input>
-      </ion-item>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Correo electrónico"
+        labelPlacement="floating"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        errorText="Ingresa un correo válido"
+      >
+        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
 
-      <ion-item>
-        <ion-input
-          label="Contraseña"
-          labelPlacement="floating"
-          type="password"
-          formControlName="password"
-          errorText="Mínimo 6 caracteres"
-        ></ion-input>
-      </ion-item>
-    </ion-list>
+      <ion-input
+        class="app-field"
+        fill="outline"
+        label="Contraseña"
+        labelPlacement="floating"
+        type="password"
+        autocomplete="current-password"
+        formControlName="password"
+        errorText="Mínimo 6 caracteres"
+      >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
 
-    <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="loading()">
-      @if (loading()) {
+      <ion-button type="submit" expand="block" size="large" [disabled]="loading()">
+        @if (loading()) {
         <ion-spinner name="crescent"></ion-spinner>
-      } @else {
-        Entrar
-      }
-    </ion-button>
-  </form>
+        } @else { Entrar }
+      </ion-button>
+    </form>
 
-  <p class="register">
-    <ion-text color="medium">¿No tienes cuenta?</ion-text>
-    <ion-button fill="clear" size="small" routerLink="/register">Crear cuenta</ion-button>
-  </p>
+    <p class="switch">
+      ¿No tienes cuenta?
+      <a routerLink="/register">Crear cuenta</a>
+    </p>
+  </div>
 </ion-content>
