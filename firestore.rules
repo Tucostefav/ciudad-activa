@@ -60,7 +60,8 @@ service cloud.firestore {
                     && request.resource.data.title.size() > 0
                     && request.resource.data.category_id is string
                     && request.resource.data.latitude is number
-                    && request.resource.data.longitude is number;
+                    && request.resource.data.longitude is number
+                    && (!('has_image' in request.resource.data) || request.resource.data.has_image is bool);
 
       // Actualizar: el funcionario cambia el estado; el dueño solo puede cancelar
       // mientras el reporte no esté en atención (borrado lógico)
@@ -83,6 +84,42 @@ service cloud.firestore {
       allow create: if signedIn()
                     && role() == 'officer'
                     && request.resource.data.changed_by_user_id == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Foto del reporte: una por reporte y con el mismo id. Se guarda en Firestore porque
+    // el proyecto usa el plan Spark (sin Storage); estas reglas cumplen el papel de
+    // storage.rules: limitan por usuario, por tipo de archivo y por tamaño.
+    match /report_images/{reportId} {
+      // La ve quien ve el reporte: su dueño, el funcionario y el administrador
+      allow read: if signedIn()
+                  && (resource.data.owner_uid == request.auth.uid
+                      || role() in ['officer', 'admin']);
+
+      // Se crea junto con el reporte (en el mismo lote): getAfter() ve el reporte
+      // como queda después de guardar, así que debe ser del mismo usuario y tener foto
+      allow create: if signedIn()
+                    && request.resource.data.keys().hasOnly(['report_id', 'owner_uid', 'content_type', 'data',
+                                                             'size_bytes', 'width', 'height', 'created_at'])
+                    && request.resource.data.owner_uid == request.auth.uid
+                    && request.resource.data.report_id == reportId
+                    && getAfter(/databases/$(database)/documents/reports/$(reportId)).data.owner_uid == request.auth.uid
+                    && getAfter(/databases/$(database)/documents/reports/$(reportId)).data.has_image == true
+                    // Solo imágenes
+                    && request.resource.data.content_type is string
+                    && request.resource.data.content_type.matches('image/(jpeg|png|webp)')
+                    // Máximo 700 KB de imagen (en base64 ocupa un tercio más)
+                    && request.resource.data.data is string
+                    && request.resource.data.data.size() > 0
+                    && request.resource.data.data.size() <= 960000
+                    && request.resource.data.size_bytes is int
+                    && request.resource.data.size_bytes > 0
+                    && request.resource.data.size_bytes <= 716800
+                    && request.resource.data.width is int
+                    && request.resource.data.height is int
+                    && request.resource.data.created_at == request.time;
+
+      // La foto no se cambia ni se borra, igual que el reporte
       allow update, delete: if false;
     }
 

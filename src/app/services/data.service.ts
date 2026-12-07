@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import {
   Firestore,
-  addDoc,
   collection,
   collectionData,
   doc,
   docData,
+  getDoc,
   orderBy,
   query,
   serverTimestamp,
@@ -16,6 +16,7 @@ import {
 import type { Observable } from 'rxjs';
 
 import type { Category } from '../models/category.model';
+import type { NewReportImage, ReportImage } from '../models/report-image.model';
 import type { NewReport, Report, ReportStatus } from '../models/reporte.model';
 import type { StatusHistory } from '../models/status-history.model';
 import type { SessionData } from '../models/user.model';
@@ -54,17 +55,36 @@ export class DataService {
     return collectionData(q, { idField: 'id' }) as Observable<StatusHistory[]>;
   }
 
-  // Create: el reporte nace siempre en received y a nombre de quien lo crea
-  async createReport(data: NewReport, user: SessionData): Promise<string> {
-    const ref = await addDoc(collection(this.firestore, 'reports'), {
+  // La foto no cambia después de creada: se lee una sola vez, sin escuchar cambios
+  async getReportImage(reportId: string): Promise<ReportImage | null> {
+    const snapshot = await getDoc(doc(this.firestore, 'report_images', reportId));
+    return snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as ReportImage) : null;
+  }
+
+  // Create: el reporte nace siempre en received y a nombre de quien lo crea.
+  // Si trae foto, el reporte y la foto se guardan juntos: o se guardan los dos o ninguno.
+  async createReport(data: NewReport, user: SessionData, image?: NewReportImage): Promise<string> {
+    const reportRef = doc(collection(this.firestore, 'reports'));
+    const batch = writeBatch(this.firestore);
+    batch.set(reportRef, {
       ...data,
       owner_uid: user.uid,
       owner_name: user.full_name,
       status: 'received',
+      has_image: !!image,
       created_at: serverTimestamp(),
       updated_at: serverTimestamp(),
     });
-    return ref.id;
+    if (image) {
+      batch.set(doc(this.firestore, 'report_images', reportRef.id), {
+        ...image,
+        report_id: reportRef.id,
+        owner_uid: user.uid,
+        created_at: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+    return reportRef.id;
   }
 
   // Update: el funcionario cambia el estado y en la misma operación queda el historial

@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
+  ActionSheetController,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -22,14 +23,17 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { locateOutline } from 'ionicons/icons';
+import { cameraOutline, closeCircleOutline, imagesOutline, locateOutline } from 'ionicons/icons';
 
+import type { NewReportImage } from '../../models/report-image.model';
 import { DataService } from '../../services/data.service';
+import { CameraPermissionDeniedError, PhotoService, type PhotoSource } from '../../services/photo.service';
 import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-reports-form',
   templateUrl: './reports-form.page.html',
+  styleUrls: ['./reports-form.page.scss'],
   imports: [
     ReactiveFormsModule,
     IonHeader,
@@ -56,10 +60,19 @@ export class ReportsFormPage {
   private session = inject(SessionService);
   private router = inject(Router);
   private toast = inject(ToastController);
+  private actionSheet = inject(ActionSheetController);
+  private photos = inject(PhotoService);
 
   readonly categories = toSignal(this.data.getCategories(), { initialValue: [] });
   readonly saving = signal(false);
   readonly locating = signal(false);
+  readonly loadingPhoto = signal(false);
+  // Foto ya comprimida, lista para guardarse con el reporte
+  readonly photo = signal<NewReportImage | null>(null);
+  readonly photoPreview = computed(() => {
+    const photo = this.photo();
+    return photo ? `data:${photo.content_type};base64,${photo.data}` : null;
+  });
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(80)]],
@@ -70,7 +83,42 @@ export class ReportsFormPage {
   });
 
   constructor() {
-    addIcons({ locateOutline });
+    addIcons({ locateOutline, cameraOutline, imagesOutline, closeCircleOutline });
+  }
+
+  // La foto es opcional: el usuario elige si la toma con la cámara o la busca en la galería
+  async choosePhoto(): Promise<void> {
+    const sheet = await this.actionSheet.create({
+      header: 'Foto de la incidencia',
+      buttons: [
+        { text: 'Tomar foto', icon: 'camera-outline', handler: () => void this.loadPhoto('camera') },
+        { text: 'Elegir de la galería', icon: 'images-outline', handler: () => void this.loadPhoto('gallery') },
+        { text: 'Cancelar', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+  }
+
+  removePhoto(): void {
+    this.photo.set(null);
+  }
+
+  private async loadPhoto(source: PhotoSource): Promise<void> {
+    this.loadingPhoto.set(true);
+    try {
+      const photo = await this.photos.pick(source);
+      if (photo) {
+        this.photo.set(photo);
+      }
+    } catch (error) {
+      if (error instanceof CameraPermissionDeniedError) {
+        await this.showToast('Permite el uso de la cámara en los ajustes del teléfono para tomar la foto.', 'warning');
+      } else {
+        await this.showToast('No se pudo cargar la foto. Intenta con otra.', 'danger');
+      }
+    } finally {
+      this.loadingPhoto.set(false);
+    }
   }
 
   // Toma la ubicación del dispositivo. En la Fase 3 se cambia por el plugin
@@ -117,9 +165,11 @@ export class ReportsFormPage {
           longitude: Number(value.longitude),
         },
         user,
+        this.photo() ?? undefined,
       );
       await this.showToast('Reporte enviado con éxito', 'success');
       this.form.reset();
+      this.photo.set(null);
       await this.router.navigateByUrl('/reports', { replaceUrl: true });
     } catch {
       await this.showToast('No se pudo guardar el reporte. Intenta de nuevo.', 'danger');

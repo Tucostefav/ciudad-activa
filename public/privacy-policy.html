@@ -148,6 +148,8 @@
       <h2>2. Dónde se guardan</h2>
       <p>
         Los datos se guardan en los servicios de Google Firebase (Authentication, Cloud Firestore y Cloud Messaging).
+        Las fotografías se reducen en el teléfono antes de enviarse y se guardan junto con el reporte en Cloud
+        Firestore; solo las ven tú y el personal municipal autorizado.
         Las contraseñas las gestiona Firebase Authentication y la aplicación nunca las almacena. La información viaja
         cifrada (HTTPS) y el acceso está protegido por reglas de seguridad: cada ciudadano solo ve y modifica sus
         propios reportes, y solo los funcionarios autorizados pueden cambiar su estado.
