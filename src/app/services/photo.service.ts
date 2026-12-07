@@ -31,10 +31,11 @@ export class PhotoService {
   }
 
   private async takePhoto(): Promise<string | null> {
-    // En Android el permiso de la cámara se pide en tiempo de ejecución
+    // En Android el permiso de la cámara se pide en tiempo de ejecución; si el usuario
+    // ya lo negó, Android devuelve denied o prompt-with-rationale
     if (Capacitor.isNativePlatform()) {
       const status = await Camera.requestPermissions({ permissions: ['camera'] });
-      if (status.camera === 'denied') {
+      if (status.camera !== 'granted') {
         throw new CameraPermissionDeniedError();
       }
     }
