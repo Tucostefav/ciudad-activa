@@ -16,6 +16,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { authErrorMessage } from '../../services/auth-errors';
 import { AuthService } from '../../services/auth.service';
 
@@ -30,6 +31,7 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
   selector: 'app-register',
   templateUrl: './register.page.html',
   imports: [
+    EnterAnimationDirective,
     ReactiveFormsModule,
     RouterLink,
     IonHeader,

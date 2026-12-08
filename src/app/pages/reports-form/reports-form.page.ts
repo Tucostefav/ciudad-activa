@@ -19,6 +19,7 @@ import {
 import { map } from 'rxjs';
 
 import { LocationMapComponent } from '../../components/location-map/location-map.component';
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { type CategoryVisual, categoryVisual } from '../../models/category-visuals';
 import type { NewReportImage } from '../../models/report-image.model';
 import { DataService } from '../../services/data.service';
@@ -37,6 +38,7 @@ const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
   templateUrl: './reports-form.page.html',
   styleUrls: ['./reports-form.page.scss'],
   imports: [
+    EnterAnimationDirective,
     ReactiveFormsModule,
     IonHeader,
     IonToolbar,

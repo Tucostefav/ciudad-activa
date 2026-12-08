@@ -7,12 +7,12 @@ import type { Map as LeafletMap, Marker } from 'leaflet';
 import { latLngBounds, marker } from 'leaflet';
 import { catchError, map, of } from 'rxjs';
 
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { CLOSED_STATUS, STATUS_LABELS } from '../../models/enums';
 import type { Report } from '../../models/reporte.model';
 import { DataService } from '../../services/data.service';
 import { LocationError, type LocationErrorReason, LocationService } from '../../services/location.service';
 import { createBaseMap, myLocationPin, statusPin } from '../../services/map-utils';
-import { SessionService } from '../../services/session.service';
 
 type MapFilter = 'all' | 'active' | 'resolved';
 
@@ -23,16 +23,15 @@ const LOCATION_MESSAGES: Record<LocationErrorReason, string> = {
 };
 
 // Mapa en tiempo real: cada reporte es un marcador del color de su estado.
-// El ciudadano ve sus reportes; el funcionario y el administrador ven todos (reglas de Firestore).
+// Todos los usuarios con sesión ven los reportes de la ciudad; cada uno gestiona solo lo suyo.
 @Component({
   selector: 'app-map',
   templateUrl: './map.page.html',
   styleUrls: ['./map.page.scss'],
-  imports: [IonContent, IonFab, IonFabButton, IonIcon],
+  imports: [EnterAnimationDirective, IonContent, IonFab, IonFabButton, IonIcon],
 })
 export class MapPage implements OnDestroy {
   private data = inject(DataService);
-  private session = inject(SessionService);
   private location = inject(LocationService);
   private router = inject(Router);
   private toast = inject(ToastController);
@@ -50,17 +49,12 @@ export class MapPage implements OnDestroy {
   ];
   readonly filter = signal<MapFilter>('all');
   readonly locating = signal(false);
-  readonly isCitizen = computed(() => this.session.current()?.role === 'citizen');
   private readonly mapReady = signal(false);
 
   // Se actualiza solo cada vez que cambia un reporte en Firestore
-  private readonly reports = toSignal(
-    (() => {
-      const user = this.session.current();
-      return user ? this.data.getVisibleReports(user).pipe(catchError(() => of([] as Report[]))) : of([]);
-    })(),
-    { initialValue: [] as Report[] },
-  );
+  private readonly reports = toSignal(this.data.getReports().pipe(catchError(() => of([] as Report[]))), {
+    initialValue: [] as Report[],
+  });
 
   private readonly categoryNames = toSignal(
     this.data.getCategories().pipe(map((list) => Object.fromEntries(list.map((c) => [c.id, c.name])))),

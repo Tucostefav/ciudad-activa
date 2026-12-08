@@ -7,6 +7,7 @@ import { catchError, map, of } from 'rxjs';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ReportCardComponent } from '../../components/report-card/report-card.component';
 import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { CLOSED_STATUS, ROLE_LABELS } from '../../models/enums';
 import type { Report } from '../../models/reporte.model';
 import { DataService } from '../../services/data.service';
@@ -24,7 +25,15 @@ interface Stat {
   selector: 'app-home',
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
-  imports: [RouterLink, IonContent, IonIcon, ReportCardComponent, ReportSkeletonComponent, EmptyStateComponent],
+  imports: [
+    EnterAnimationDirective,
+    RouterLink,
+    IonContent,
+    IonIcon,
+    ReportCardComponent,
+    ReportSkeletonComponent,
+    EmptyStateComponent,
+  ],
 })
 export class HomePage {
   private data = inject(DataService);

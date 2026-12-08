@@ -10,7 +10,7 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles (EID 1022)**.
 
 | Rol | Valor en la app | Qué puede hacer |
 |---|---|---|
-| Ciudadano | `citizen` | Crear reportes, ver sus reportes y seguir su avance. |
+| Ciudadano | `citizen` | Crear reportes, seguir su avance y ver en el mapa los reportes de la ciudad. |
 | Funcionario municipal | `officer` | Ver los reportes entrantes y cambiar su estado. |
 | Administrador | `admin` | Gestionar categorías y consultar indicadores. |
 

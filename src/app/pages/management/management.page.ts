@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ReportCardComponent } from '../../components/report-card/report-card.component';
 import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import type { ReportStatus } from '../../models/reporte.model';
 import { DataService } from '../../services/data.service';
 
@@ -17,6 +18,7 @@ type Filter = 'pending' | 'in_progress' | 'closed';
   selector: 'app-management',
   templateUrl: './management.page.html',
   imports: [
+    EnterAnimationDirective,
     RouterLink,
     IonHeader,
     IonToolbar,
