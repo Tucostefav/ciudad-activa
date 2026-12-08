@@ -13,6 +13,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { authErrorMessage } from '../../services/auth-errors';
 import { AuthService } from '../../services/auth.service';
 import { SessionService } from '../../services/session.service';
@@ -21,6 +22,7 @@ import { SessionService } from '../../services/session.service';
   selector: 'app-login',
   templateUrl: './login.page.html',
   imports: [
+    EnterAnimationDirective,
     ReactiveFormsModule,
     RouterLink,
     IonHeader,

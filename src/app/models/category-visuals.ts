@@ -13,6 +13,7 @@ const VISUALS: { match: RegExp; visual: CategoryVisual }[] = [
   { match: /[aá]rbol|parque|verde/i, visual: { icon: 'leaf-outline', color: '#15803d' } },
   { match: /seguridad|robo/i, visual: { icon: 'shield-outline', color: '#dc2626' } },
   { match: /ruido/i, visual: { icon: 'volume-high-outline', color: '#db2777' } },
+  { match: /sem[aá]foro|se[ñn]al|tr[aá]nsito/i, visual: { icon: 'warning-outline', color: '#ea580c' } },
 ];
 
 const DEFAULT_VISUAL: CategoryVisual = { icon: 'pricetag-outline', color: '#2563eb' };

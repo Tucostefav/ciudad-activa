@@ -21,9 +21,11 @@ import { EmptyStateComponent } from '../../components/empty-state/empty-state.co
 import { LocationMapComponent } from '../../components/location-map/location-map.component';
 import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
 import { StatusChipComponent } from '../../components/status-chip/status-chip.component';
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { categoryVisual } from '../../models/category-visuals';
 import { CANCELLABLE_STATUS, NEXT_STATUS, STATUS_COLORS, STATUS_ICONS, STATUS_LABELS } from '../../models/enums';
 import type { Report, ReportStatus } from '../../models/reporte.model';
+import { reporterLabel } from '../../models/reporter';
 import { buildTimeline } from '../../models/timeline';
 import { DataService } from '../../services/data.service';
 import { SessionService } from '../../services/session.service';
@@ -33,6 +35,7 @@ import { SessionService } from '../../services/session.service';
   templateUrl: './reports-detail.page.html',
   styleUrls: ['./reports-detail.page.scss'],
   imports: [
+    EnterAnimationDirective,
     DatePipe,
     IonHeader,
     IonToolbar,
@@ -98,9 +101,15 @@ export class ReportsDetailPage {
     return r ? categoryVisual(r.category_id, this.categoryName()(r.category_id)) : categoryVisual('');
   });
 
+  // A otros ciudadanos no se les muestra quién reportó
+  readonly reporter = computed(() => {
+    const r = this.report();
+    return r ? reporterLabel(r, { uid: this.session.getUid(), role: this.session.getRole() }) : '';
+  });
+
   readonly timeline = computed(() => {
     const r = this.report();
-    return r ? buildTimeline(r, this.history()) : [];
+    return r ? buildTimeline(r, this.history(), this.reporter()) : [];
   });
 
   // Estados a los que el funcionario puede mover el reporte

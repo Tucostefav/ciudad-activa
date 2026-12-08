@@ -13,28 +13,47 @@ service cloud.firestore {
 
     // Perfil de cada usuario (el id del documento es su uid)
     match /users/{uid} {
-      allow read: if signedIn();
+      // Cada quien lee su perfil; el funcionario y el admin pueden leer los de todos
+      allow read: if signedIn()
+                  && (request.auth.uid == uid || role() in ['officer', 'admin']);
 
       // Al registrarse solo puede crear su propio perfil y siempre como ciudadano
       allow create: if signedIn()
                     && request.auth.uid == uid
                     && request.resource.data.role == 'citizen';
 
-      // Puede editar sus datos pero no cambiarse el rol;
-      // el administrador sí puede cambiar el rol de otros usuarios
+      // Puede editar sus datos pero no cambiarse el rol.
+      // El administrador cambia solo el rol de otros usuarios (nunca el suyo,
+      // para que el sistema no se quede sin administrador)
       allow update: if signedIn() && (
                       (request.auth.uid == uid
                         && request.resource.data.role == resource.data.role)
-                      || role() == 'admin'
+                      || (role() == 'admin'
+                          && request.auth.uid != uid
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+                          && request.resource.data.role in ['citizen', 'officer', 'admin'])
                     );
 
       allow delete: if false;
     }
 
-    // Catálogo de categorías: se consulta desde la app, se edita desde la consola
+    // Nombre y descripción válidos de una categoría (no se aceptan otros campos)
+    function validCategory() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'description'])
+             && data.name is string
+             && data.name.size() > 0
+             && data.name.size() <= 40
+             && (!('description' in data)
+                 || (data.description is string && data.description.size() <= 120));
+    }
+
+    // Catálogo de categorías: todos lo consultan y el administrador lo mantiene.
+    // No se borran porque los reportes las referencian
     match /categories/{categoryId} {
       allow read: if signedIn();
-      allow write: if false;
+      allow create, update: if signedIn() && role() == 'admin' && validCategory();
+      allow delete: if false;
     }
 
     // Solo cambian estos campos cuando se actualiza el estado de un reporte
@@ -47,10 +66,9 @@ service cloud.firestore {
     }
 
     match /reports/{reportId} {
-      // El ciudadano ve sus reportes; el funcionario y el admin ven todos
-      allow read: if signedIn()
-                  && (resource.data.owner_uid == request.auth.uid
-                      || role() in ['officer', 'admin']);
+      // Cualquier usuario con sesión ve los reportes de la ciudad (mapa y detalle).
+      // Modificarlos sigue limitado: el dueño solo cancela y el funcionario cambia el estado
+      allow read: if signedIn();
 
       // Crear: solo a su nombre, en el estado inicial y con los datos mínimos
       allow create: if signedIn()
@@ -78,9 +96,8 @@ service cloud.firestore {
 
     // Historial de cambios de estado
     match /report_status_history/{historyId} {
-      allow read: if signedIn()
-                  && (role() in ['officer', 'admin']
-                      || get(/databases/$(database)/documents/reports/$(resource.data.report_id)).data.owner_uid == request.auth.uid);
+      // Se lee igual que el reporte: cualquier usuario con sesión
+      allow read: if signedIn();
       allow create: if signedIn()
                     && role() == 'officer'
                     && request.resource.data.changed_by_user_id == request.auth.uid;
@@ -91,10 +108,8 @@ service cloud.firestore {
     // el proyecto usa el plan Spark (sin Storage); estas reglas cumplen el papel de
     // storage.rules: limitan por usuario, por tipo de archivo y por tamaño.
     match /report_images/{reportId} {
-      // La ve quien ve el reporte: su dueño, el funcionario y el administrador
-      allow read: if signedIn()
-                  && (resource.data.owner_uid == request.auth.uid
-                      || role() in ['officer', 'admin']);
+      // La ve quien ve el reporte: cualquier usuario con sesión
+      allow read: if signedIn();
 
       // Se crea junto con el reporte (en el mismo lote): getAfter() ve el reporte
       // como queda después de guardar, así que debe ser del mismo usuario y tener foto

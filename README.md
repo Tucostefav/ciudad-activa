@@ -10,9 +10,9 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles (EID 1022)**.
 
 | Rol | Valor en la app | Qué puede hacer |
 |---|---|---|
-| Ciudadano | `citizen` | Crear reportes, ver sus reportes y seguir su avance. |
+| Ciudadano | `citizen` | Crear reportes, seguir su avance y ver en el mapa los reportes de la ciudad. |
 | Funcionario municipal | `officer` | Ver los reportes entrantes y cambiar su estado. |
-| Administrador | `admin` | Gestionar categorías y consultar indicadores. |
+| Administrador | `admin` | Consultar indicadores, asignar roles a las cuentas y gestionar categorías. |
 
 Estados de un reporte: **Recibido → En revisión → En atención → Resuelto** (o **Rechazado**).
 
@@ -55,7 +55,9 @@ No hay backend propio: la app habla directo con Firebase y la seguridad está en
 ### Usuarios y roles
 
 - Desde la app cualquiera se registra como **ciudadano**.
-- Para convertir una cuenta en funcionario o administrador: Consola de Firebase → Firestore → `users/{uid}` → cambiar el campo `role` a `officer` o `admin`. Las reglas no permiten que un usuario se cambie el rol a sí mismo.
+- El **administrador** cambia el rol de las demás cuentas desde la pestaña **Admin → Usuarios**. Las reglas no permiten que nadie se cambie el rol a sí mismo.
+- El cambio se ve la próxima vez que esa persona inicie sesión, porque el rol se guarda en el teléfono al entrar.
+- **Primer administrador:** como nadie puede darse el rol a sí mismo, el primero se asigna una sola vez desde la Consola de Firebase → Firestore → `users/{uid}` → campo `role` = `admin`. Después, ese administrador asigna los demás roles desde la app.
 
 ### Trabajar con los emuladores de Firebase
 

@@ -10,9 +10,9 @@
     </a>
   </header>
 
-  <div class="page-body">
+  <div class="page-body" appEnter>
     @switch (u.role) { @case ('citizen') {
-    <a class="hero fade-in" routerLink="/reports/new">
+    <a class="hero" routerLink="/reports/new">
       <span class="hero-icon"><ion-icon name="add-circle" aria-hidden="true"></ion-icon></span>
       <span>
         <strong>Reportar una incidencia</strong>
@@ -21,7 +21,7 @@
       <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
     </a>
     } @case ('officer') {
-    <a class="hero fade-in" routerLink="/management">
+    <a class="hero" routerLink="/management">
       <span class="hero-icon"><ion-icon name="clipboard" aria-hidden="true"></ion-icon></span>
       <span>
         <strong>Reportes entrantes</strong>
@@ -30,7 +30,7 @@
       <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
     </a>
     } @case ('admin') {
-    <a class="hero fade-in" routerLink="/map">
+    <a class="hero" routerLink="/map">
       <span class="hero-icon"><ion-icon name="map" aria-hidden="true"></ion-icon></span>
       <span>
         <strong>Mapa de la ciudad</strong>
@@ -41,7 +41,7 @@
     } }
 
     <p class="section-title">{{ u.role === 'citizen' ? 'Tus reportes' : 'Resumen de la ciudad' }}</p>
-    <div class="stat-grid fade-in">
+    <div class="stat-grid">
       @for (stat of stats(); track stat.label) {
       <div class="stat-card" [style.--stat-color]="stat.color">
         <ion-icon [name]="stat.icon" aria-hidden="true"></ion-icon>
@@ -57,7 +57,7 @@
       </span>
       <span>
         <strong>Ver en el mapa</strong>
-        <small>{{ u.role === 'citizen' ? 'Dónde están tus reportes' : 'Reportes ubicados en tiempo real' }}</small>
+        <small>Reportes de la ciudad en tiempo real</small>
       </span>
       <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
     </a>

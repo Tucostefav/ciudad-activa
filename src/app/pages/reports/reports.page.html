@@ -26,6 +26,7 @@
     <app-report-skeleton></app-report-skeleton>
     } @else { @for (report of filtered(); track report.id) {
     <app-report-card
+      appEnter="self"
       [report]="report"
       [categoryName]="categoryNames()[report.category_id]"
       [routerLink]="['/reports', report.id]"

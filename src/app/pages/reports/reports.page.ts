@@ -18,6 +18,7 @@ import { map } from 'rxjs';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ReportCardComponent } from '../../components/report-card/report-card.component';
 import { ReportSkeletonComponent } from '../../components/report-skeleton/report-skeleton.component';
+import { EnterAnimationDirective } from '../../directives/enter-animation.directive';
 import { CLOSED_STATUS } from '../../models/enums';
 import { DataService } from '../../services/data.service';
 import { SessionService } from '../../services/session.service';
@@ -28,6 +29,7 @@ type Filter = 'active' | 'closed' | 'all';
   selector: 'app-reports',
   templateUrl: './reports.page.html',
   imports: [
+    EnterAnimationDirective,
     RouterLink,
     IonHeader,
     IonToolbar,
