@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import {
   Firestore,
+  addDoc,
   collection,
   collectionData,
   doc,
@@ -15,11 +16,12 @@ import {
 } from '@angular/fire/firestore';
 import type { Observable } from 'rxjs';
 
-import type { Category } from '../models/category.model';
+import type { Category, CategoryInput } from '../models/category.model';
+import type { UserRole } from '../models/enums';
 import type { NewReportImage, ReportImage } from '../models/report-image.model';
 import type { NewReport, Report, ReportStatus } from '../models/reporte.model';
 import type { StatusHistory } from '../models/status-history.model';
-import type { SessionData } from '../models/user.model';
+import type { SessionData, User } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
@@ -116,5 +118,28 @@ export class DataService {
       status: 'cancelled',
       updated_at: serverTimestamp(),
     });
+  }
+
+  // --- Administración ---
+
+  // Todas las cuentas (las reglas solo se lo permiten al funcionario y al administrador)
+  getUsers(): Observable<User[]> {
+    const q = query(collection(this.firestore, 'users'), orderBy('full_name'));
+    return collectionData(q, { idField: 'uid' }) as Observable<User[]>;
+  }
+
+  // El administrador cambia el rol de otra cuenta; las reglas impiden cambiar el propio
+  changeRole(uid: string, role: UserRole): Promise<void> {
+    return updateDoc(doc(this.firestore, 'users', uid), { role });
+  }
+
+  async createCategory(data: CategoryInput): Promise<string> {
+    const ref = await addDoc(collection(this.firestore, 'categories'), data);
+    return ref.id;
+  }
+
+  // Las categorías no se borran porque los reportes guardan su id
+  updateCategory(id: string, data: CategoryInput): Promise<void> {
+    return updateDoc(doc(this.firestore, 'categories', id), { ...data });
   }
 }

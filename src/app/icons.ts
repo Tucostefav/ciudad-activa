@@ -53,6 +53,7 @@ import {
   timeOutline,
   trashOutline,
   volumeHighOutline,
+  warningOutline,
   waterOutline,
 } from 'ionicons/icons';
 
@@ -113,6 +114,7 @@ export function registerAppIcons(): void {
     timeOutline,
     trashOutline,
     volumeHighOutline,
+    warningOutline,
     waterOutline,
   });
 }

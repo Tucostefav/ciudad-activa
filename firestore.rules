@@ -22,21 +22,38 @@ service cloud.firestore {
                     && request.auth.uid == uid
                     && request.resource.data.role == 'citizen';
 
-      // Puede editar sus datos pero no cambiarse el rol;
-      // el administrador sí puede cambiar el rol de otros usuarios
+      // Puede editar sus datos pero no cambiarse el rol.
+      // El administrador cambia solo el rol de otros usuarios (nunca el suyo,
+      // para que el sistema no se quede sin administrador)
       allow update: if signedIn() && (
                       (request.auth.uid == uid
                         && request.resource.data.role == resource.data.role)
-                      || role() == 'admin'
+                      || (role() == 'admin'
+                          && request.auth.uid != uid
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+                          && request.resource.data.role in ['citizen', 'officer', 'admin'])
                     );
 
       allow delete: if false;
     }
 
-    // Catálogo de categorías: se consulta desde la app, se edita desde la consola
+    // Nombre y descripción válidos de una categoría (no se aceptan otros campos)
+    function validCategory() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'description'])
+             && data.name is string
+             && data.name.size() > 0
+             && data.name.size() <= 40
+             && (!('description' in data)
+                 || (data.description is string && data.description.size() <= 120));
+    }
+
+    // Catálogo de categorías: todos lo consultan y el administrador lo mantiene.
+    // No se borran porque los reportes las referencian
     match /categories/{categoryId} {
       allow read: if signedIn();
-      allow write: if false;
+      allow create, update: if signedIn() && role() == 'admin' && validCategory();
+      allow delete: if false;
     }
 
     // Solo cambian estos campos cuando se actualiza el estado de un reporte

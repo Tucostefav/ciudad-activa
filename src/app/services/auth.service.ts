@@ -35,7 +35,7 @@ export class AuthService {
   }
 
   // El registro desde la app siempre crea ciudadanos. Los funcionarios y
-  // administradores se asignan desde la consola de Firebase.
+  // administradores los asigna un administrador desde el panel (Admin → Usuarios).
   async register(email: string, password: string, fullName: string): Promise<SessionData> {
     const cred = await createUserWithEmailAndPassword(this.auth, email, password);
     const profile: Omit<User, 'uid'> = {
