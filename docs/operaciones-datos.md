@@ -14,6 +14,10 @@ No hay API REST propia: estas son las operaciones que la app hace contra Cloud F
 | `createReport(data, user)` | Create | `reports` | `title`, `category_id`, `description`, `latitude`, `longitude`, `owner_uid`, `owner_name`, `status = received`, `created_at`, `updated_at` | Ciudadano |
 | `changeStatus(report, status, officer)` | Update + Create (batch) | `reports`, `report_status_history` | `status`, `updated_at` / `report_id`, `old_status`, `new_status`, `changed_by_user_id`, `changed_by_name`, `changed_at` | Funcionario |
 | `cancelReport(id)` | Update (borrado lógico) | `reports` | `status = cancelled`, `updated_at` | Ciudadano dueño |
+| `getUsers()` | Read (tiempo real) | `users` | todos, orden `full_name` | Administrador (AdminPage) |
+| `changeRole(uid, role)` | Update | `users/{uid}` | `role` | Administrador (no el suyo) |
+| `createCategory(data)` | Create | `categories` | `name`, `description` | Administrador |
+| `updateCategory(id, data)` | Update | `categories/{id}` | `name`, `description` | Administrador |
 
 ## AuthService
 

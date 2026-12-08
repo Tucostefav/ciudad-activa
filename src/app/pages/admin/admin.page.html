@@ -1,0 +1,176 @@
+<ion-header class="ion-no-border list-header">
+  <ion-toolbar>
+    <div class="page-head">
+      <h1>Administración</h1>
+      <p>Indicadores, usuarios y categorías</p>
+    </div>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="section()" (ionChange)="onSectionChange($event.detail.value)">
+      <ion-segment-button value="indicators">
+        <ion-label>Indicadores</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="users">
+        <ion-label>Usuarios</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="categories">
+        <ion-label>Categorías</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page-body list-body">
+    @switch (section()) { @case ('indicators') { @if (reports() === undefined) {
+    <app-report-skeleton></app-report-skeleton>
+    } @else { @let ind = indicators();
+    <div class="indicators" appEnter>
+      <div class="stat-grid">
+        <div class="stat-card" style="--stat-color: var(--ion-color-tertiary)">
+          <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+          <strong>{{ ind.total }}</strong>
+          <span>Reportes</span>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--ion-color-primary)">
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+          <strong>{{ ind.open }}</strong>
+          <span>Abiertos</span>
+        </div>
+        <div class="stat-card" style="--stat-color: var(--ion-color-success)">
+          <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+          <strong>{{ ind.resolved }}</strong>
+          <span>Resueltos</span>
+        </div>
+      </div>
+
+      <div class="app-card rate">
+        <div class="rate-head">
+          <span>Tasa de resolución</span>
+          <strong>{{ ind.resolutionRate }}%</strong>
+        </div>
+        <div class="bar"><span [style.width.%]="ind.resolutionRate"></span></div>
+        <small>Reportes resueltos sobre los que no fueron cancelados</small>
+      </div>
+
+      <p class="section-title">Por estado</p>
+      <div class="app-card bars">
+        @for (row of ind.byStatus; track row.key) {
+        <div class="bar-row">
+          <span class="bar-label">{{ row.label }}</span>
+          <div class="bar" [style.--bar-color]="'var(--ion-color-' + row.color + ')'">
+            <span [style.width.%]="row.percent"></span>
+          </div>
+          <strong>{{ row.count }}</strong>
+        </div>
+        }
+      </div>
+
+      <p class="section-title">Por categoría</p>
+      <div class="app-card bars">
+        @for (row of ind.byCategory; track row.key) {
+        <div class="bar-row">
+          <span class="bar-label">{{ row.label }}</span>
+          <div class="bar"><span [style.width.%]="row.percent"></span></div>
+          <strong>{{ row.count }}</strong>
+        </div>
+        } @empty {
+        <small>Todavía no hay categorías.</small>
+        }
+      </div>
+
+      <p class="section-title">Cuentas por rol</p>
+      <div class="app-card bars">
+        @for (row of roles(); track row.key) {
+        <div class="bar-row">
+          <span class="bar-label">{{ row.label }}</span>
+          <div class="bar" style="--bar-color: var(--ion-color-secondary)">
+            <span [style.width.%]="row.percent"></span>
+          </div>
+          <strong>{{ row.count }}</strong>
+        </div>
+        }
+      </div>
+    </div>
+    } } @case ('users') {
+    <ion-searchbar
+      class="search"
+      placeholder="Buscar por nombre o correo"
+      [value]="search()"
+      (ionInput)="onSearch($event.detail.value)"
+    ></ion-searchbar>
+    @if (users() === undefined) {
+    <app-report-skeleton></app-report-skeleton>
+    } @else {
+    <div appEnter>
+      @for (user of filteredUsers(); track user.uid) {
+      <div class="app-card user-row">
+        <span class="avatar" [class]="'role-' + user.role">{{ initials(user.full_name) }}</span>
+        <span class="info">
+          <strong>{{ user.full_name }}</strong>
+          <small>{{ user.email }}</small>
+          <span class="role-tag" [class]="'role-' + user.role">{{ roleLabels[user.role] }}</span>
+        </span>
+        @if (isMe(user)) {
+        <span class="me">Tú</span>
+        } @else {
+        <button
+          type="button"
+          class="icon-button"
+          (click)="chooseRole(user)"
+          [attr.aria-label]="'Cambiar el rol de ' + user.full_name"
+        >
+          <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+        </button>
+        }
+      </div>
+      } @empty {
+      <app-empty-state
+        icon="search-outline"
+        title="Sin resultados"
+        message="No hay cuentas que coincidan con la búsqueda."
+      ></app-empty-state>
+      }
+    </div>
+    } } @case ('categories') {
+    <button type="button" class="app-card add-row" (click)="editCategory()">
+      <span class="icon-badge"><ion-icon name="add" aria-hidden="true"></ion-icon></span>
+      <span>Nueva categoría</span>
+    </button>
+    @if (categories() === undefined) {
+    <app-report-skeleton></app-report-skeleton>
+    } @else {
+    <div appEnter>
+      @for (category of categories(); track category.id) { @let look = visual(category); @let total =
+      reportsPerCategory()[category.id] ?? 0;
+      <div class="app-card category-row">
+        <span class="icon-badge" [style.--badge-color]="look.color">
+          <ion-icon [name]="look.icon" aria-hidden="true"></ion-icon>
+        </span>
+        <span class="info">
+          <strong>{{ category.name }}</strong>
+          @if (category.description) {
+          <small>{{ category.description }}</small>
+          }
+          <span class="count">{{ total }} {{ total === 1 ? 'reporte' : 'reportes' }}</span>
+        </span>
+        <button
+          type="button"
+          class="icon-button"
+          (click)="editCategory(category)"
+          [attr.aria-label]="'Editar ' + category.name"
+        >
+          <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+      } @empty {
+      <app-empty-state
+        icon="pricetag-outline"
+        title="Sin categorías"
+        message="Crea la primera para que los ciudadanos puedan reportar."
+      ></app-empty-state>
+      }
+    </div>
+    } } }
+  </div>
+</ion-content>

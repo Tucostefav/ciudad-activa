@@ -162,7 +162,7 @@ Las consultas que filtran por un campo y ordenan por otro necesitan índice comp
 Las reglas están en [`firestore.rules`](../firestore.rules).
 
 - Toda lectura exige usuario autenticado.
-- `users`: cada quien lee su propio perfil; el funcionario y el administrador pueden leer los de todos. Cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol; solo un `admin` cambia el rol de otro usuario. Los perfiles no se borran desde la app.
+- `users`: cada quien lee su propio perfil; el funcionario y el administrador pueden leer los de todos. Cada quien crea solo su propio perfil y únicamente con rol `citizen`. Puede editar sus datos pero no cambiarse el rol. El `admin` cambia solo el campo `role` de otro usuario, con un valor válido, y nunca el suyo, para que el sistema no se quede sin administrador. Los perfiles no se borran desde la app.
 - `reports`:
   - **Leer:** cualquier usuario con sesión, porque el mapa muestra los reportes de toda la ciudad. La app no le muestra a otros ciudadanos quién hizo el reporte (sí al dueño, al funcionario y al administrador), aunque `owner_name` va dentro del documento. La lista "Mis reportes" sigue filtrando por `owner_uid`.
   - **Crear:** solo a su propio nombre (`owner_uid`), en estado `received` y con título, categoría y coordenadas válidas.
@@ -173,7 +173,7 @@ Las reglas están en [`firestore.rules`](../firestore.rules).
   - **Crear:** solo junto con el reporte (en el mismo lote), a nombre de quien escribe, en un reporte suyo marcado con `has_image`. Solo imágenes (`image/jpeg`, `image/png` o `image/webp`), de máximo 700 KB y sin campos extra.
   - **Actualizar y borrar:** nadie.
 - `report_status_history`: lo crea solo el funcionario a su propio nombre; lo lee cualquier usuario con sesión, igual que el reporte. No se modifica ni se borra.
-- `categories` es de solo lectura desde la app.
+- `categories`: cualquier usuario con sesión las lee; solo el `admin` las crea y las edita desde el panel, con `name` (1 a 40 caracteres) y `description` opcional (hasta 120), sin otros campos. No se borran, porque los reportes guardan su id.
 - Cualquier colección no declarada queda cerrada.
 
 La función `role()` de las reglas lee el rol desde `users/{uid}` del usuario que hace la petición. Así el rol lo decide Firestore y no el teléfono: aunque alguien modifique la app, no puede darse permisos que no tiene.
@@ -191,9 +191,18 @@ Con los emuladores (`firebase emulators:start --only auth,firestore`) se probaro
 | Crear el perfil de otro usuario | Rechazado |
 | Un ciudadano lee el perfil de otro usuario | Rechazado |
 | El funcionario lee el perfil de un ciudadano | Permitido |
-| Un `admin` cambia el rol de otro usuario | Permitido |
+| El `admin` lista todos los usuarios | Permitido |
+| El `admin` hace funcionario a un ciudadano (y lo devuelve a ciudadano) | Permitido |
+| El `admin` pone un rol que no existe | Rechazado |
+| El `admin` cambia el nombre de otro usuario | Rechazado |
+| El `admin` se quita a sí mismo el rol | Rechazado |
+| El funcionario cambia el rol de otro usuario | Rechazado |
+| Un ciudadano lista todos los usuarios | Rechazado |
 | Borrar un perfil | Rechazado |
-| Escribir en `categories` desde la app | Rechazado |
+| El `admin` crea y edita una categoría | Permitido |
+| El `admin` crea una categoría sin nombre, con más de 40 caracteres o con un campo extra | Rechazado |
+| El `admin` borra una categoría | Rechazado |
+| El funcionario o un ciudadano escriben en `categories` | Rechazado |
 | Ciudadano crea un reporte propio en `received` | Permitido |
 | Ciudadano crea un reporte ya `resolved` | Rechazado |
 | Ciudadano crea un reporte a nombre de otro | Rechazado |
