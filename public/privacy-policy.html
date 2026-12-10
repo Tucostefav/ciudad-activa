@@ -97,7 +97,7 @@
     </header>
 
     <main class="wrap">
-      <p class="note">Última actualización: 7 de diciembre de 2026</p>
+      <p class="note">Última actualización: 8 de diciembre de 2026</p>
 
       <p>
         CiudadActiva es una aplicación para que los ciudadanos reporten incidencias urbanas (baches, alumbrado,
@@ -134,20 +134,16 @@
             <td>Fotografías que adjuntas</td>
             <td>Mostrar la evidencia de la incidencia. Solo se toman cuando tú lo eliges y das el permiso de cámara.</td>
           </tr>
-          <tr>
-            <td>Identificador para notificaciones</td>
-            <td>Avisarte cuando cambia el estado de tus reportes.</td>
-          </tr>
         </tbody>
       </table>
       <p>
-        La aplicación no recoge contactos, mensajes, historial de navegación ni datos financieros, y no muestra
-        publicidad.
+        La aplicación no recoge contactos, mensajes, historial de navegación ni datos financieros, no envía
+        notificaciones push, no usa herramientas de analítica y no muestra publicidad.
       </p>
 
       <h2>2. Dónde se guardan</h2>
       <p>
-        Los datos se guardan en los servicios de Google Firebase (Authentication, Cloud Firestore y Cloud Messaging).
+        Los datos se guardan en los servicios de Google Firebase (Authentication y Cloud Firestore).
         Las fotografías se reducen en el teléfono antes de enviarse y se guardan junto con el reporte en Cloud
         Firestore.
         Las contraseñas las gestiona Firebase Authentication y la aplicación nunca las almacena. La información viaja
@@ -178,17 +174,41 @@
         pendiente, pero se conserva su historial para la trazabilidad del servicio.
       </p>
 
-      <h2>5. Tus derechos y eliminación de la cuenta</h2>
+      <h2>5. Tus derechos</h2>
       <p>
-        Puedes consultar y actualizar tus datos desde la aplicación. Para solicitar la eliminación de tu cuenta y de
-        los datos asociados, escribe al correo de contacto publicado en la ficha de CiudadActiva en Google Play,
-        indicando el correo con el que te registraste. La solicitud se atiende en un plazo máximo de 30 días.
+        Puedes consultar tus datos y tus reportes desde la aplicación en cualquier momento. También puedes pedir que
+        corrijamos o eliminemos tu información escribiendo al correo de contacto indicado abajo.
       </p>
 
-      <h2>6. Menores de edad</h2>
+      <h2 id="eliminar-cuenta">6. Cómo eliminar tu cuenta de CiudadActiva</h2>
+      <p>Para eliminar tu cuenta de CiudadActiva y los datos asociados:</p>
+      <ol>
+        <li>
+          Escribe a <a href="mailto:carlosmercado30.cm@gmail.com">carlosmercado30.cm@gmail.com</a> con el asunto
+          «Eliminar mi cuenta de CiudadActiva».
+        </li>
+        <li>Envía el mensaje desde el correo con el que te registraste, o indícalo en el texto.</li>
+        <li>Te confirmaremos por correo cuando la eliminación esté hecha, en un plazo máximo de 30 días.</li>
+      </ol>
+      <p>Al eliminar la cuenta se borran:</p>
+      <ul>
+        <li>Tu cuenta de acceso (correo y contraseña) y tu perfil (nombre completo, correo y rol).</li>
+        <li>Los reportes que creaste, con su descripción, ubicación y fotografías.</li>
+      </ul>
+      <p>
+        Se conserva únicamente el historial de cambios de estado que registraron los funcionarios municipales sobre
+        esos reportes, sin tu nombre ni tu correo, durante un máximo de 12 meses, para la trazabilidad del servicio.
+        Después se elimina.
+      </p>
+      <p>
+        Si solo quieres borrar un reporte sin eliminar tu cuenta, escribe al mismo correo indicando el título del
+        reporte.
+      </p>
+
+      <h2>7. Menores de edad</h2>
       <p>CiudadActiva está dirigida a personas mayores de 18 años y no recoge datos de menores de forma intencional.</p>
 
-      <h2>7. Cambios en esta política</h2>
+      <h2>8. Cambios en esta política</h2>
       <p>
         Si esta política cambia, se publicará aquí la nueva versión con su fecha de actualización.
       </p>

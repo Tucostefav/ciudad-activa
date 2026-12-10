@@ -13,6 +13,9 @@ Textos e imágenes para la ficha de CiudadActiva en Play Console (Crecimiento �
 | Categoría | Herramientas |
 | Precio | Gratis |
 | Política de privacidad | `https://ciudadactiva-ec5e3.web.app/privacy-policy.html` |
+| Eliminación de la cuenta | `https://ciudadactiva-ec5e3.web.app/privacy-policy.html#eliminar-cuenta` |
+| Correo de contacto | carlosmercado30.cm@gmail.com |
+| Sitio web | `https://ciudadactiva-ec5e3.web.app` |
 
 ## Descripción breve (80 caracteres)
 
@@ -28,14 +31,17 @@ CiudadActiva conecta a los ciudadanos con su municipio. Si ves un bache, una lum
 Para ciudadanos
 • Crea reportes con título, descripción, categoría y ubicación.
 • Adjunta una foto como evidencia.
-• Consulta el estado de tus reportes: recibido, en revisión, en proceso o resuelto.
+• Consulta el estado de tus reportes: recibido, en revisión, en proceso o resuelto, con su historial de cambios.
 • Mira en el mapa las incidencias reportadas en tu ciudad.
-• Recibe una notificación cuando tu reporte cambia de estado.
 • Cancela un reporte mientras todavía no esté en proceso.
 
 Para funcionarios municipales
 • Revisa los reportes entrantes y fíltralos por estado.
 • Actualiza el estado de cada incidencia y deja registrado su historial.
+
+Para administradores
+• Consulta indicadores de reportes por estado y por categoría.
+• Asigna roles a las cuentas y gestiona las categorías.
 
 Seguridad
 • Inicio de sesión con correo y contraseña.
@@ -52,7 +58,7 @@ CiudadActiva es un proyecto académico de la asignatura Desarrollo de Aplicacion
 |---|---|---|
 | Ícono de la app | `resources/store/play-icon-512.png` | PNG 512 × 512 |
 | Gráfico de funciones | `resources/store/feature-graphic.png` | PNG o JPG 1024 × 500 |
-| Capturas de teléfono | Se toman en un dispositivo real con la app terminada | Mínimo 2, entre 320 y 3840 px |
+| Capturas de teléfono | `resources/store/screenshots/01-inicio-sesion.png` … `08-administracion.png` | Entre 2 y 8, 9:16, entre 320 y 3840 px (son de 1080 × 1920) |
 
 Las imágenes se generan con `npm run brand` a partir del logo vectorial de `scripts/build-brand.mjs`, y los íconos y splash de Android con `npm run assets:android`.
 
@@ -61,11 +67,13 @@ Las imágenes se generan con `npm run brand` a partir del logo vectorial de `scr
 | Dato | ¿Se recoge? | Finalidad | ¿Obligatorio? |
 |---|---|---|---|
 | Nombre | Sí | Funcionalidad de la app, gestión de la cuenta | Sí |
-| Correo electrónico | Sí | Gestión de la cuenta | Sí |
-| Ubicación aproximada o precisa | Sí | Funcionalidad de la app (ubicar el reporte) | No |
+| Correo electrónico | Sí | Funcionalidad de la app, gestión de la cuenta | Sí |
+| IDs de usuario | Sí | Funcionalidad de la app, gestión de la cuenta | Sí |
+| Ubicación precisa | Sí | Funcionalidad de la app (ubicar el reporte) | No |
 | Fotos | Sí | Funcionalidad de la app (evidencia del reporte) | No |
-| Identificadores del dispositivo (token de notificaciones) | Sí | Funcionalidad de la app (avisos de estado) | No |
+| Otro contenido generado por el usuario (título y descripción del reporte) | Sí | Funcionalidad de la app | Sí |
 
+- Ningún dato se comparte con terceros ni se trata solo de forma temporal.
 - Los datos se transfieren cifrados (HTTPS).
-- No se comparten con terceros ni se usan para publicidad.
-- El usuario puede pedir la eliminación de su cuenta y sus datos (ver la política de privacidad).
+- No hay notificaciones push, analítica ni publicidad.
+- Las cuentas se crean con correo y contraseña. La eliminación se solicita por correo, como explica la sección `#eliminar-cuenta` de la política de privacidad.
